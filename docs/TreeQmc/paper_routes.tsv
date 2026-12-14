@@ -1,0 +1,79 @@
+# The routes of the proofs of TREE-QMC (Han, Molloy, Genome Research 33 (2023) 1042-1052, with its
+# Supplemental Materials): which results each claim rests on.
+# Columns: label, environment, the paper proves it (1/0), results used.
+# The paper has no TeX source: the rows are written by hand from the published text and the
+# supplement. The labels are this formalization's: `main:` claims in the running text of the paper,
+# `eq:N` the paper's Eq. N, `supp:` claims in the running text of the supplement, `supp:eq:N` its
+# Eq. N, `supp:lemN`, `supp:thmN`, `supp:algN` its numbered lemmas, theorems and algorithms (the main
+# text's Lemmas 1 and 2 are the supplement's), `fig1:`, `fig6:`, `figS13:`, `figS14:` claims in
+# figures and captions. A claim stated without an argument has 0.
+# The main text restates Theorems 1-3 ("Theorem 1 in the Supplemental Materials"); those sentences
+# are the rows supp:thm1, supp:thm2, supp:thm3.
+# Results, "Evaluation criteria".
+main:rf-fn	claim	1
+main:quartet-score	claim	1
+# Methods, "Terminology and notation", "Review of wQMC"; Results, "Overview".
+main:three-quartets	claim	0
+main:wqmc-graph	definition	0
+main:recursion-base	claim	0
+main:conquer	claim	0
+# Supplement, Section 1.
+supp:quartet-cases	claim	0
+supp:discard	claim	1
+# Methods, "TREE-QMC: quartet weight normalization", Fig. 1.
+eq:1	definition	0
+eq:2	definition	0
+eq:3	definition	0
+main:votes-singletons	claim	0
+main:votes-artificial	claim	0
+main:eq3-eq2	claim	0
+eq:4	claim	0
+main:eq3-eq1	claim	0
+main:one-vote	claim	0
+eq:5	definition	0
+main:eq5-example	example	1
+main:eq5-sum	claim	0
+fig1:votes	example	0
+# "we provide an algorithm to build the (normalized) quartet graph directly from the input gene
+# trees": the graph of Eq. 13 is wQMC's for the weights of Eq. 3 (stated, not argued).
+main:direct	claim	0
+# Methods, "Idea behind efficient quartet graph construction", Fig. 6.
+main:good-from-bad	claim	0
+main:path	claim	0
+main:bad-sum	claim	1	main:path
+fig6:sum	example	1	main:bad-sum
+# Methods, "Computing the bad edges given a singly labeled gene tree".
+eq:6	claim	1	main:path,eq:9
+eq:7	definition	0
+eq:9	claim	0
+fig6:alr	example	1	eq:6,eq:7,eq:9
+main:singly-n2	claim	0
+# Methods, "Computing the bad edges given a multilabeled gene tree", "Normalizing quartet weights".
+eq:11	definition	0
+main:above	claim	0
+eq:12	claim	1	supp:lem1,eq:6
+eq:13	definition	0
+main:complexity-cases	claim	0	supp:thm1
+supp:lem1	lemma	1
+supp:lem2	lemma	1
+# Supplement, Sections 5.2 and 5.3.
+supp:eq:3	claim	0
+supp:eq:4	claim	0
+supp:gXY	claim	0
+supp:case2-zero	claim	0
+supp:eq:8	claim	1
+supp:eq:9	claim	0	supp:eq:8
+figS13:example	example	0
+figS14:example	example	0
+# Supplement, Sections 5.4-5.6.
+supp:alg1	claim	1	supp:eq:8,supp:eq:9
+supp:lem4	lemma	1	supp:lem1,supp:eq:4,supp:gXY,supp:eq:8,supp:eq:9
+supp:lem5	lemma	1	supp:lem4
+supp:thm4	theorem	1	supp:lem5
+supp:lem6	lemma	1	supp:lem2
+supp:thm5	theorem	1	supp:thm4,supp:lem6
+supp:thm1	theorem	1
+supp:lem3	lemma	1
+supp:thm2	theorem	1	supp:lem3
+supp:thm2-remark	claim	1
+supp:thm3	theorem	1	supp:thm1,supp:thm2

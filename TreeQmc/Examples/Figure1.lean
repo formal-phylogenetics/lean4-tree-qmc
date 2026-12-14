@@ -1,0 +1,108 @@
+module
+
+public import TreeQmc.QuartetGraph
+public import TreeQmc.Importance
+
+/-!
+# Fig. 1: quartet weights without and with normalization
+
+Han, Molloy 2023, Fig. 1. The species are `0, …, 10`. The divide phase gives the subproblem
+`{1, 2, 8, 10, Y, Z}`, with the artificial taxa `Y = {3, 4, 5}` and `Z = {0, 6, 7, 9}` (`Z` contains
+the earlier artificial taxon `X = {0, 9}`). The gene tree of the figure, read from it: on the path
+`a - b - d - f - g - h - i`, the leaves `1, 10` hang at `a`, the cherry `(7, 6)` at `b`, the cherry
+`(5, 3)` at `d`, the leaves `4`, `9`, `0` at `f`, `g`, `h`, and `2, 8` at `i`. It is given here
+rooted on the edge `a - b` (`fig1Tree`).
+
+The table of the figure, for the quartets `1,2|8,10`, `1,8|2,10`, `1,10|2,8`, `1,2|Z,Y`, `1,Z|2,Y`,
+`1,Y|2,Z`, without normalization (`n0`), with uniform normalization (`n1`, `I(m) = |M|⁻¹`) and
+with nonuniform normalization (`n2`, Eq. 5 with `T_Y = (3, 4, 5)Y` and `T_Z = (6, 7, (0, 9)X)Z`):
+
+| quartet | n0 | n1 | n2 |
+| --- | --- | --- | --- |
+| 1,2\|8,10 | 0 | 0 | 0 |
+| 1,8\|2,10 | 0 | 0 | 0 |
+| 1,10\|2,8 | 1 | 1 | 1 |
+| 1,2\|Z,Y | 0 | 0 | 0 |
+| 1,Z\|2,Y | 6 | 1/2 | 2/3 |
+| 1,Y\|2,Z | 6 | 1/2 | 1/3 |
+-/
+
+@[expose] public noncomputable section
+
+namespace TreeQmc
+
+open Finset Phylogenetics
+
+/-- The labels of the subproblem `{1, 2, 8, 10, Y, Z}` of Fig. 1. -/
+inductive Fig1Label
+  | s1 | s2 | s8 | s10 | Y | Z
+  deriving DecidableEq
+
+/-- The gene tree of Fig. 1, rooted on the edge between the vertex of `1, 10` and that of `(7, 6)`. -/
+def fig1Tree : GeneTree (Fin 11) :=
+  .node (.node (.leaf 1) (.leaf 10))
+    (.node (.node (.leaf 7) (.leaf 6))
+      (.node (.node (.leaf 5) (.leaf 3))
+        (.node (.leaf 4) (.node (.leaf 9) (.node (.leaf 0) (.node (.leaf 2) (.leaf 8)))))))
+
+/-- The labels of the species in the subproblem `{1, 2, 8, 10, Y, Z}`. -/
+def fig1Label : Fin 11 → Fig1Label
+  | 1 => .s1 | 2 => .s2 | 8 => .s8 | 10 => .s10
+  | 3 => .Y | 4 => .Y | 5 => .Y
+  | _ => .Z
+
+/-- `Y` and `Z` are the artificial taxa. -/
+def fig1IsArt : Fig1Label → Bool
+  | .Y => true | .Z => true | _ => false
+
+/-- `T_Y = (3, 4, 5)Y`. -/
+def exampleTY : RTree (Fin 11) := .node [.leaf 3, .leaf 4, .leaf 5]
+
+/-- The labelling without normalization (`n0`): every importance value is 1. -/
+def fig1N0 : Labelling (Fin 11) Fig1Label := ⟨fig1Label, fig1IsArt, fun _ => 1⟩
+
+/-- The labelling with uniform normalization (`n1`): `I(m) = |M|⁻¹`. -/
+def fig1N1 : Labelling (Fin 11) Fig1Label :=
+  ⟨fig1Label, fig1IsArt, fun m => ((univ.filter fun n => fig1Label n = fig1Label m).card : ℝ)⁻¹⟩
+
+/-- The labelling with nonuniform normalization (`n2`): Eq. 5 on `T_Y` and `T_Z`. -/
+def fig1N2 : Labelling (Fin 11) Fig1Label :=
+  ⟨fig1Label, fig1IsArt, fun m =>
+    match fig1Label m with
+    | .Y => exampleTY.importance m
+    | .Z => exampleTZ.importance m
+    | _ => 1⟩
+
+/-- **Fig. 1**, the table (`fig1:votes`). -/
+theorem fig1_table :
+    (f fig1N0 fig1Tree .s1 .s2 .s8 .s10 = 0 ∧ f fig1N1 fig1Tree .s1 .s2 .s8 .s10 = 0 ∧
+      f fig1N2 fig1Tree .s1 .s2 .s8 .s10 = 0) ∧
+    (f fig1N0 fig1Tree .s1 .s8 .s2 .s10 = 0 ∧ f fig1N1 fig1Tree .s1 .s8 .s2 .s10 = 0 ∧
+      f fig1N2 fig1Tree .s1 .s8 .s2 .s10 = 0) ∧
+    (f fig1N0 fig1Tree .s1 .s10 .s2 .s8 = 1 ∧ f fig1N1 fig1Tree .s1 .s10 .s2 .s8 = 1 ∧
+      f fig1N2 fig1Tree .s1 .s10 .s2 .s8 = 1) ∧
+    (f fig1N0 fig1Tree .s1 .s2 .Z .Y = 0 ∧ f fig1N1 fig1Tree .s1 .s2 .Z .Y = 0 ∧
+      f fig1N2 fig1Tree .s1 .s2 .Z .Y = 0) ∧
+    (f fig1N0 fig1Tree .s1 .Z .s2 .Y = 6 ∧ f fig1N1 fig1Tree .s1 .Z .s2 .Y = 1 / 2 ∧
+      f fig1N2 fig1Tree .s1 .Z .s2 .Y = 2 / 3) ∧
+    (f fig1N0 fig1Tree .s1 .Y .s2 .Z = 6 ∧ f fig1N1 fig1Tree .s1 .Y .s2 .Z = 1 / 2 ∧
+      f fig1N2 fig1Tree .s1 .Y .s2 .Z = 1 / 3) := by
+  sorry
+
+/-- `fig1:votes`, the caption: "quartet `1, Y|2, Z` gets six votes by taking either species 5, 3, or 4 for label
+`Y` and either species 0 or 9 for label `Z`". -/
+theorem fig1_caption_votes (y z : Fin 11) (hy : fig1Label y = .Y) (hz : fig1Label z = .Z) :
+    fig1Tree.Displays 1 y 2 z ↔ z = 0 ∨ z = 9 := by
+  sorry
+
+/-- `fig1:votes`, the caption: "In the uniform normalization scheme (column n1), we simply divide column n0 by
+the total number of votes cast in the unnormalized case": twelve votes on `{1, 2, Y, Z}` and one on
+`{1, 2, 8, 10}`. -/
+theorem fig1_votes_cast :
+    f0 fig1N0 fig1Tree .s1 .s2 .Z .Y + f0 fig1N0 fig1Tree .s1 .Z .s2 .Y +
+        f0 fig1N0 fig1Tree .s1 .Y .s2 .Z = 12 ∧
+      f0 fig1N0 fig1Tree .s1 .s2 .s8 .s10 + f0 fig1N0 fig1Tree .s1 .s8 .s2 .s10 +
+        f0 fig1N0 fig1Tree .s1 .s10 .s2 .s8 = 1 := by
+  sorry
+
+end TreeQmc
