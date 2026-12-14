@@ -99,7 +99,8 @@ private lemma sl_disjoint_offChild_take (ht : t.leaves.Nodup) {u : List Bool} {i
     Disjoint (t.leafSetAt (offChild u i)) (t.leafSetAt (u.take j)) := by
   rw [Finset.disjoint_left]
   intro z hz hz'
-  refine not_mem_leafSetAt_both_children ht (p := u.take i) (b := u.getD i false) ?_ (List.prefix_refl _) hz' hz
+  refine not_mem_leafSetAt_both_children ht (p := u.take i) (b := u.getD i false) ?_
+    (List.prefix_refl _) hz' hz
   refine List.prefix_of_prefix_length_le (sl_take_append_getD_prefix hi) (List.take_prefix j u) ?_
   simp only [List.length_append, List.length_take, List.length_singleton]
   omega
@@ -204,7 +205,8 @@ private lemma sl_pathForest_pairwise (ht : t.leaves.Nodup) {x y : S} (hx : x ∈
   have hlen : ∀ c : Bool, (t.lca x y ++ [c]).length = (t.lca x y).length + 1 := fun c => by simp
   simp only [pathForest, List.pairwise_append, List.pairwise_map, List.pairwise_reverse]
   refine ⟨⟨?_, ?_, ?_⟩, ?_, ?_⟩
-  · refine List.Pairwise.imp_of_mem (fun {i j} hi hj hij => Or.inl ⟨(t.addrOf x).take j, ?_, ?_, ?_, ?_⟩)
+  · refine List.Pairwise.imp_of_mem
+      (fun {i j} hi hj hij => Or.inl ⟨(t.addrOf x).take j, ?_, ?_, ?_, ?_⟩)
       List.pairwise_lt_range'
     · rw [List.mem_range'_1] at hj
       exact (sl_take_sub ht hxb (j := j) (by rw [hlen]; omega)).1
@@ -224,7 +226,8 @@ private lemma sl_pathForest_pairwise (ht : t.leaves.Nodup) {x y : S} (hx : x ∈
     refine Or.inl ⟨_, hxb, fun h => Finset.disjoint_left.1 hd h hyb,
       (leafSetAt_offPath_subset ht hxb
         (sl_offChild_mem_offPath (by rw [hlen]; omega) (by omega))).1, habove b⟩
-  · refine List.Pairwise.imp_of_mem (fun {i j} hi hj hij => Or.inr ⟨(t.addrOf y).take j, ?_, ?_, ?_, ?_⟩)
+  · refine List.Pairwise.imp_of_mem
+      (fun {i j} hi hj hij => Or.inr ⟨(t.addrOf y).take j, ?_, ?_, ?_, ?_⟩)
       List.pairwise_lt_range'
     · rw [List.mem_range'_1] at hj
       exact (sl_take_sub ht hyb (j := j) (by rw [hlen]; omega)).1
@@ -639,22 +642,24 @@ theorem main_good_from_bad (ht : t.leaves.Nodup) {x y : S} (hx : x ∈ t.leaves)
     intro m n z w h
     exact ite_eq_right fun h' => h.elim (· h'.1) (· h'.2.1)
 
-/-- **Eq. 7** (`eq:7`): `p[v] = p[v.parent] + C(c[v.sibling], 2)`, after initializing `p[root] = 0`. -/
+/-- **Eq. 7** (`eq:7`): `p[v] = p[v.parent] + C(c[v.sibling], 2)`, after initializing `p[root] = 0`.
+-/
 theorem equation7 (t : GeneTree S) (v : List Bool) (b : Bool) :
     prefixCount t [] = 0 ∧
       prefixCount t (v ++ [b]) = prefixCount t v + ((leafCount t (v ++ [!b])).choose 2 : ℕ) :=
   ⟨pathSum_nil t _, pathSum_append_singleton t _ v b⟩
 
-/-- **Eqs. 9 and 10** (`eq:9`): the number of ways of selecting two leaves from the same subtree, over the
-subtrees off the path from `lca(x, y)` to the leaf `x` in its left subtree, is
+/-- **Eqs. 9 and 10** (`eq:9`): the number of ways of selecting two leaves from the same subtree,
+over the subtrees off the path from `lca(x, y)` to the leaf `x` in its left subtree, is
 `L[X, Y] = p[x] - p[lca(x, y).left]` (and the same on the right, for `R[X, Y]`). -/
 theorem equation9 (ht : t.leaves.Nodup) {a : List Bool} {x : S} (hx : x ∈ t.leafSetAt a) :
     ∑ u ∈ offPath a (t.addrOf x), ((leafCount t u).choose 2 : ℝ) =
       prefixCount t (t.addrOf x) - prefixCount t a :=
-  (pathSum_sub_pathSum t (fun s => ((s.card.choose 2 : ℕ) : ℝ)) ((mem_leafSetAt_iff ht).1 hx).2).symm
+  (pathSum_sub_pathSum t (fun s => ((s.card.choose 2 : ℕ) : ℝ))
+    ((mem_leafSetAt_iff ht).1 hx).2).symm
 
-/-- **Eqs. 6, 8, 9 and 10** (`eq:6`). After rooting `T` arbitrarily, with `x` below the left child of
-`lca(x, y)`: `B[X, Y] = A[X, Y] + L[X, Y] + R[X, Y]`, where `A[X, Y] = C(n - c[lca(x, y)], 2)`
+/-- **Eqs. 6, 8, 9 and 10** (`eq:6`). After rooting `T` arbitrarily, with `x` below the left child
+of `lca(x, y)`: `B[X, Y] = A[X, Y] + L[X, Y] + R[X, Y]`, where `A[X, Y] = C(n - c[lca(x, y)], 2)`
 counts the pairs above `lca(x, y)` (Eq. 8), `L[X, Y] = p[x] - p[lca(x, y).left]` (Eq. 9) and
 `R[X, Y] = p[y] - p[lca(x, y).right]` (Eq. 10). -/
 theorem equation6 (ht : t.leaves.Nodup) {x y : S} (hx : x ∈ t.leaves) (hy : y ∈ t.leaves)

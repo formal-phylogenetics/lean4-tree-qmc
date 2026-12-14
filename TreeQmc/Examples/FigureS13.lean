@@ -16,7 +16,8 @@ figures, with `v` the vertex marked there:
 * `v.right` is `(Y₃, (Y₄, (Z₃, (14, X₄))))`.
 
 The species are numbered `0, …, 17`: `1 ↦ 0`, `7 ↦ 1`, `11 ↦ 2`, `14 ↦ 3`, `X₁, …, X₆ ↦ 4, …, 9`,
-`Y₁, …, Y₄ ↦ 10, …, 13`, `Z₁, Z₂ ↦ 14, 15`, the `Z₃` below `v.right` `↦ 16`, the `Z₃` above `v` `↦ 17`.
+`Y₁, …, Y₄ ↦ 10, …, 13`, `Z₁, Z₂ ↦ 14, 15`, the `Z₃` below `v.right` `↦ 16`, the `Z₃` above `v`
+`↦ 17`.
 
 The tables give, at `v.left.left` (Fig. S13), `v.left` (Fig. S14) and `v.right` (both), `c` for the
 singletons (column 0) and for `X, Y, Z`, the prefixes `p₀, p_X, p_Y, p_Z`, the triplet counts
@@ -208,8 +209,8 @@ theorem figS13_right :
       ex_of_half 2 (by decide) (by norm_num)⟩,
     ex_of_nat 4 (by decide) (by norm_num), ex_of_nat 6 (by decide) (by norm_num)⟩
 
-/-- `figS13:example`: the printed `p_Z[v.right] = 19` does not hold for the tree of the figures, where
-`p_Z[v.right] = 18`. -/
+/-- `figS13:example`: the printed `p_Z[v.right] = 19` does not hold for the tree of the figures,
+where `p_Z[v.right] = 18`. -/
 theorem figS13_pZ : pY s13Labelling s13Tree .Z (s13v ++ [true]) = 18 ∧
     pY s13Labelling s13Tree .Z (s13v ++ [true]) ≠ 19 := by
   have h : pY s13Labelling s13Tree .Z (s13v ++ [true]) = 18 := by
@@ -219,8 +220,8 @@ theorem figS13_pZ : pY s13Labelling s13Tree .Z (s13v ++ [true]) = 18 ∧
   rw [h]
   norm_num
 
-/-- `figS13:example`: "`B_v[7, Y] = A_v[7, Y] + L_v[7, Y] + R_v[7, Y] = 2 · 5 + 2 · 8 + 6 = 32`", with
-`A_v[7, Y] = c_Y[v.right] g_Y[v.above]`, `L_v[7, Y] = c_Y[v.right] (p_Y[7] - p_Y[v.left])` and
+/-- `figS13:example`: "`B_v[7, Y] = A_v[7, Y] + L_v[7, Y] + R_v[7, Y] = 2 · 5 + 2 · 8 + 6 = 32`",
+with `A_v[7, Y] = c_Y[v.right] g_Y[v.above]`, `L_v[7, Y] = c_Y[v.right] (p_Y[7] - p_Y[v.left])` and
 `R_v[7, Y] = f_{Y,0}[v.right]`. -/
 theorem figS13_Bv :
     let ℓ := s13Labelling
@@ -290,10 +291,12 @@ theorem figS14_left :
       ex_of_half 8 (by decide) (by norm_num)⟩,
     ex_of_nat 7 (by decide) (by norm_num), ex_of_nat 17 (by decide) (by norm_num)⟩
 
-/-- `figS14:example`: "`B_v[X, Y] = 6 + 6 + 6 = 18`" with `A_v[X, Y] = c_X[v.left] c_Y[v.right]
-g_{X,Y}[v.above] = 3 · 2 · 1`, `L_v[X, Y] = c_Y[v.right] f_{X,Y}[v.left] = 2 · 3`,
-`R_v[X, Y] = c_X[v.left] f_{Y,X}[v.right] = 3 · 2`; and "`B_v[Y, X] = 2 + 1 + 0 = 3`". (The caption's
-`c_X[v.right] c_Y[v.right] g_{X,Y}[v.above] = 6` has `v.right` for `v.left`: it is `1 · 2 · 1 = 2`.) -/
+/-- `figS14:example`: "`B_v[X, Y] = 6 + 6 + 6 = 18`" with
+`A_v[X, Y] = c_X[v.left] c_Y[v.right] g_{X,Y}[v.above] = 3 · 2 · 1`,
+`L_v[X, Y] = c_Y[v.right] f_{X,Y}[v.left] = 2 · 3`,
+`R_v[X, Y] = c_X[v.left] f_{Y,X}[v.right] = 3 · 2`; and "`B_v[Y, X] = 2 + 1 + 0 = 3`". (The
+caption's `c_X[v.right] c_Y[v.right] g_{X,Y}[v.above] = 6` has `v.right` for `v.left`: it is
+`1 · 2 · 1 = 2`.) -/
 theorem figS14_Bv :
     let ℓ := s13Labelling
     Av ℓ s13Tree s13v .X .Y = 3 * 2 * 1 ∧ Lv ℓ s13Tree s13v .X .Y = 2 * 3 ∧
@@ -301,7 +304,8 @@ theorem figS14_Bv :
       gXY ℓ .X .Y (s13Tree.leafSetAbove s13v) = 1 ∧
       Av ℓ s13Tree s13v .Y .X = 2 ∧ Lv ℓ s13Tree s13v .Y .X = 1 ∧ Rv ℓ s13Tree s13v .Y .X = 0 ∧
       Bv ℓ s13Tree s13v .Y .X = 3 ∧
-      cnt ℓ .X (s13Tree.leafSetAt (s13v ++ [true])) * cnt ℓ .Y (s13Tree.leafSetAt (s13v ++ [true])) *
+      cnt ℓ .X (s13Tree.leafSetAt (s13v ++ [true])) *
+        cnt ℓ .Y (s13Tree.leafSetAt (s13v ++ [true])) *
         gXY ℓ .X .Y (s13Tree.leafSetAbove s13v) = 2 := by
   dsimp only
   have hXY : S13Label.X ≠ .Y := by decide

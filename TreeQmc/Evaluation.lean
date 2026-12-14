@@ -11,10 +11,10 @@ Han, Molloy 2023, Results, "Evaluation criteria".
 * `main_rf_fn`: "Because the true and estimated species trees are both binary, the RF error rate is
   equivalent to false negative error rate (i.e., the fraction of the internal branches in the true
   species tree that are missing from the estimated species tree)."
-* `main_quartet_score`: "The quartet score is the number of quartets in the input gene trees that are
-  displayed by the output species tree (divided by the total number of quartets in the gene trees).
-  This quantity is simply the (normalized) MQSST objective function, so higher quartet scores imply
-  a better solution to MQSST."
+* `main_quartet_score`: "The quartet score is the number of quartets in the input gene trees that
+  are displayed by the output species tree (divided by the total number of quartets in the gene
+  trees). This quantity is simply the (normalized) MQSST objective function, so higher quartet
+  scores imply a better solution to MQSST."
 
 Trees are given by the sides of their splits (`Phylogenetics.IsBinaryTree`), so each internal
 branch has two sides in `internalSides`.
@@ -90,7 +90,8 @@ rate. -/
 theorem main_rf_fn {T T' : Finset (Finset X)} (hT : IsBinaryTree T) (hT' : IsBinaryTree T') :
     rfRate T T' = fnRate T T' := by
   have hc := card_internalSides_eq hT hT'
-  have hd : (internalSides T \ internalSides T').card = (internalSides T' \ internalSides T).card := by
+  have hd : (internalSides T \ internalSides T').card =
+      (internalSides T' \ internalSides T).card := by
     have e := card_sdiff_add_card_inter (internalSides T) (internalSides T')
     have e' := card_sdiff_add_card_inter (internalSides T') (internalSides T)
     rw [inter_comm] at e'

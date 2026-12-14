@@ -7,11 +7,10 @@ public import Mathlib.Basic.Real.Basic
 # Sorting in `O(s log s)` comparisons: merge sort
 
 Han, Molloy 2023, Supplemental Materials, the proof of Lemma 3: "This is achieved by sorting the
-elements of `θ`, which if can done with a reasonable method takes `O(s log s)` time." The method here
-is merge sort as CSLib defines it, with its count of comparisons
-(`Cslib.Algorithms.Lean.TimeM.mergeSort`): on a list of `s` reals it returns the sorted
-permutation of the list (CSLib's `mergeSort_correct`) after at most `s ⌈log₂ s⌉` comparisons
-(`mergeSort_time`).
+elements of `θ`, which if can done with a reasonable method takes `O(s log s)` time." The method
+here is merge sort as CSLib defines it, with its count of comparisons
+(`Cslib.Algorithms.Lean.TimeM.mergeSort`): on a list of `s` reals it returns the sorted permutation
+of the list (CSLib's `mergeSort_correct`) after at most `s ⌈log₂ s⌉` comparisons (`mergeSort_time`).
 -/
 
 @[expose] public section

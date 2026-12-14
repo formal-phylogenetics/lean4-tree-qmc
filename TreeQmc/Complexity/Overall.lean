@@ -89,10 +89,10 @@ private lemma lbl_sum_le (p : ℕ) :
         exact Nat.sub_le _ _
     _ ≤ 14 * (a + 2) ^ 2 := by nlinarith
 
-/-- **Theorem 3** (`supp:thm3`): "Let `n` be the number of species, and let `k` be the number of gene
-trees. TREE-QMC has time complexity `O(n³ k)` if subproblems are produced in a perfectly balanced
-fashion." On `n = 2^p + 2` species, with `k ≥ 1` gene trees on all the species, and at each depth
-`i ≤ p` the `2^i` subproblems `(i, j)` of `2^(p-i) + 2` taxa, labelled by `ℓ i j` with labels
+/-- **Theorem 3** (`supp:thm3`): "Let `n` be the number of species, and let `k` be the number of
+gene trees. TREE-QMC has time complexity `O(n³ k)` if subproblems are produced in a perfectly
+balanced fashion." On `n = 2^p + 2` species, with `k ≥ 1` gene trees on all the species, and at each
+depth `i ≤ p` the `2^i` subproblems `(i, j)` of `2^(p-i) + 2` taxa, labelled by `ℓ i j` with labels
 `Λ i j`, the cost of building their quartet graphs and seeking their cuts is `O(n³ k)`. The sizes of
 the subproblems, those of a perfectly balanced division (`supp_thm3_sizes`), are a hypothesis; the
 proof is the paper's: Theorems 1 and 2 for each subproblem, then the sum (`supp_thm3_sum`). -/

@@ -142,10 +142,11 @@ end Graph
 
 variable (ℓ : Labelling S L)
 
-/-- **Eq. 1** (`eq:1`), for one gene tree `t`: `f₀(M, N | O, P) = ∑_{m ∈ M} ∑_{n ∈ N} ∑_{o ∈ O} ∑_{p ∈ P}
-w_T(m, n | o, p)`, the number of quartets `m, n | o, p` displayed by `t` with `m, n, o, p`
-labelled `M, N, O, P`. For a set of gene trees, `w_T` counts the gene trees that display the
-quartet, and the weight is the sum of these over the gene trees. -/
+/-- **Eq. 1** (`eq:1`), for one gene tree `t`:
+`f₀(M, N | O, P) = ∑_{m ∈ M} ∑_{n ∈ N} ∑_{o ∈ O} ∑_{p ∈ P} w_T(m, n | o, p)`, the number of quartets
+`m, n | o, p` displayed by `t` with `m, n, o, p` labelled `M, N, O, P`. For a set of gene trees,
+`w_T` counts the gene trees that display the quartet, and the weight is the sum of these over the
+gene trees. -/
 def f0 (t : GeneTree S) (M N O P : L) : ℝ :=
   ∑ m ∈ t.leafSet with ℓ.label m = M, ∑ n ∈ t.leafSet with ℓ.label n = N,
     ∑ o ∈ t.leafSet with ℓ.label o = O, ∑ p ∈ t.leafSet with ℓ.label p = P,
@@ -154,11 +155,13 @@ def f0 (t : GeneTree S) (M N O P : L) : ℝ :=
 /-- `|M|`: the number of species labelled `M`. -/
 def labelCard [Fintype S] (M : L) : ℕ := (univ.filter fun m => ℓ.label m = M).card
 
-/-- **Eq. 2** (`eq:2`), uniform normalization: `f₁(M, N | O, P) = f₀(M, N | O, P) / (|M| |N| |O| |P|)`. -/
+/-- **Eq. 2** (`eq:2`), uniform normalization:
+`f₁(M, N | O, P) = f₀(M, N | O, P) / (|M| |N| |O| |P|)`. -/
 def f1 [Fintype S] (t : GeneTree S) (M N O P : L) : ℝ :=
   f0 ℓ t M N O P / (labelCard ℓ M * labelCard ℓ N * labelCard ℓ O * labelCard ℓ P)
 
-/-- **Eq. 3** (`eq:3`): `f(M, N | O, P) = ∑_{m ∈ M, n ∈ N, o ∈ O, p ∈ P} I(m, n, o, p) w_T(m, n | o, p)`, with
+/-- **Eq. 3** (`eq:3`):
+`f(M, N | O, P) = ∑_{m ∈ M, n ∈ N, o ∈ O, p ∈ P} I(m, n, o, p) w_T(m, n | o, p)`, with
 `I(m, n, o, p) = I(m) I(n) I(o) I(p)`. -/
 def f (t : GeneTree S) (M N O P : L) : ℝ :=
   ∑ m ∈ t.leafSet with ℓ.label m = M, ∑ n ∈ t.leafSet with ℓ.label n = N,
@@ -358,8 +361,8 @@ theorem quartetWeight_eq {k : ℕ} (ts : Fin k → GeneTree S)
 
 /-! ### The edges of the quartet graph, from a gene tree -/
 
-/-- **`B[X, Y]`** for the gene tree `t` (`eq:13`, Eq. 13; the first line of the proof of Lemma 5): the
-total weight `I(m) I(n) I(z) I(w)` of the quartets `m, n | z, w` displayed by `t` with `m`
+/-- **`B[X, Y]`** for the gene tree `t` (`eq:13`, Eq. 13; the first line of the proof of Lemma 5):
+the total weight `I(m) I(n) I(z) I(w)` of the quartets `m, n | z, w` displayed by `t` with `m`
 labelled `X`, `n` labelled `Y`, and `z, w` labelled by two distinct labels other than `X, Y`: those
 in which `X, Y` are siblings. The pairs `{z, w}` are unordered: the double sum counts each twice. -/
 def bad (t : GeneTree S) (X Y : L) : ℝ :=
@@ -796,7 +799,8 @@ theorem main_n2_normalizes [Fintype S] (T : L → RTree S)
     (hI : ∀ m, ℓ.imp m = if ℓ.isArt (ℓ.label m) then (T (ℓ.label m)).importance m else 1)
     (hsingle : ∀ m n, ℓ.isArt (ℓ.label m) = false → ℓ.label m = ℓ.label n → m = n)
     {t : GeneTree S} (ht : t.leaves.Nodup) (hu : t.leafSet = univ) {M N O P : L}
-    (h4 : ({M, N, O, P} : Finset L).card = 4) (hlab : ∀ D ∈ ({M, N, O, P} : Finset L), ∃ m, ℓ.label m = D) :
+    (h4 : ({M, N, O, P} : Finset L).card = 4)
+    (hlab : ∀ D ∈ ({M, N, O, P} : Finset L), ∃ m, ℓ.label m = D) :
     f ℓ t M N O P + f ℓ t M O N P + f ℓ t M P N O = 1 := by
   refine main_one_vote ℓ ht h4 fun D hD => ?_
   rw [hu]
@@ -825,8 +829,8 @@ theorem main_n2_normalizes [Fintype S] (T : L → RTree S)
 
 /-! ### The subproblem of a bipartition -/
 
-/-- The labels of the subproblem on the side `E` of a bipartition (Supplemental Materials, Section 1,
-Fig. S1): a species of `E` is its own label, a singleton; the other species are labelled by the
+/-- The labels of the subproblem on the side `E` of a bipartition (Supplemental Materials, Section
+1, Fig. S1): a species of `E` is its own label, a singleton; the other species are labelled by the
 artificial taxon `none`, which stands for them. Every importance value is 1 (no normalization). -/
 def sideLabelling (E : Finset S) : Labelling S (Option E) :=
   ⟨fun x => if hx : x ∈ E then some ⟨x, hx⟩ else none, fun D => D.isNone, fun _ => 1⟩
@@ -838,8 +842,8 @@ deferred quartets, there can be multiples of the same quartet (each with its own
 multiples are replaced by a single quartet whose weight is the sum." Relabelling the gene tree
 instead ("updating the input data (either gene trees or weighted quartets) accordingly", Fig. S1)
 gives the same weights without normalization: an untouched quartet on `E` keeps its weight, and a
-deferred one, `A, B | C, F`, has the sum of the weights of the quartets `A, B | C, f` over the species
-`f` outside `E`. -/
+deferred one, `A, B | C, F`, has the sum of the weights of the quartets `A, B | C, f` over the
+species `f` outside `E`. -/
 theorem supp_deferred (E : Finset S) (t : GeneTree S) {A B C D : S} (hA : A ∈ E) (hB : B ∈ E)
     (hC : C ∈ E) (hD : D ∈ E) :
     f0 (sideLabelling E) t (some ⟨A, hA⟩) (some ⟨B, hB⟩) (some ⟨C, hC⟩) (some ⟨D, hD⟩) =

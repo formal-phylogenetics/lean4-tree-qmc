@@ -33,10 +33,9 @@ these counts as its terms, and the claims behind them are proved here:
 Theorem 2: the binary search for `α` on `[0, 6]` to precision `0.1` takes `⌈log₂ 60⌉ = 6` steps
 (`bisectionSteps`, `supp_thm2_steps`), each running Algorithm 4 on the weights `G - α B`, which the
 cost model also charges (`s²` entries; the paper does not count them, and they do not change the
-order): `theorem2`, `O(s²)`. The remark after it: on the interval `[0, 4|Q|]` with `|Q| = O(n⁴ k)` the search
-takes `O(log n + log k)` steps (`supp_thm2_remark`), which does not change the cost of a
-subproblem, dominated by the `O(s² n k)` of Theorem 1 (`supp_thm2_remark_dominated`).
--/
+order): `theorem2`, `O(s²)`. The remark after it: on the interval `[0, 4|Q|]` with `|Q| = O(n⁴ k)`
+the search takes `O(log n + log k)` steps (`supp_thm2_remark`), which does not change the cost of a
+subproblem, dominated by the `O(s² n k)` of Theorem 1 (`supp_thm2_remark_dominated`). -/
 
 @[expose] public noncomputable section
 
@@ -46,7 +45,8 @@ open Finset Real
 
 variable {s : ℕ}
 
-/-- The relaxation of Algorithm 4: `f(θ) = ½ G · cos T(θ)`, with `[cos T(θ)]_{ij} = cos(θ_i - θ_j)`. -/
+/-- The relaxation of Algorithm 4: `f(θ) = ½ G · cos T(θ)`, with `[cos T(θ)]_{ij} = cos(θ_i - θ_j)`.
+-/
 def relaxation (W : Fin s → Fin s → ℝ) (θ : Fin s → ℝ) : ℝ :=
   (∑ i, ∑ j, W i j * Real.cos (θ i - θ j)) / 2
 
@@ -59,8 +59,8 @@ def angleCut (θ : Fin s → ℝ) (γ : ℝ) : Finset (Fin s) :=
 /-- The weight of the cut `C`: the total weight of the edges between `C` and the other vertices. -/
 def cutWeight (W : Fin s → Fin s → ℝ) (C : Finset (Fin s)) : ℝ := ∑ i ∈ C, ∑ j ∈ Cᶜ, W i j
 
-/-- `supp:lem3`, the proof: "`∇f` has a closed form solution, which also can be evaluated in `O(s²)` time": for a symmetric
-`G`, `∂f/∂θ_k = -∑_j G_{kj} sin(θ_k - θ_j)`. -/
+/-- `supp:lem3`, the proof: "`∇f` has a closed form solution, which also can be evaluated in `O(s²)`
+time": for a symmetric `G`, `∂f/∂θ_k = -∑_j G_{kj} sin(θ_k - θ_j)`. -/
 theorem hasDerivAt_relaxation {W : Fin s → Fin s → ℝ} (hW : ∀ i j, W i j = W j i)
     (θ : Fin s → ℝ) (k : Fin s) :
     HasDerivAt (fun x => relaxation W (Function.update θ k x))
@@ -101,8 +101,9 @@ theorem hasDerivAt_relaxation {W : Fin s → Fin s → ℝ} (hW : ∀ i j, W i j
     simp only [Finset.sum_ite_eq', Finset.mem_univ, ite_true, Finset.sum_neg_distrib]
     ring
 
-/-- `supp:lem3`, the proof: "we can consider `O(s)` possible cuts from moving the angle so that one vertex
-switch sides": for angles in `[0, 2π)`, the cuts at the angles `γ ∈ [0, π)` are at most `s + 1`. -/
+/-- `supp:lem3`, the proof: "we can consider `O(s)` possible cuts from moving the angle so that one
+vertex switch sides": for angles in `[0, 2π)`, the cuts at the angles `γ ∈ [0, π)` are at most
+`s + 1`. -/
 theorem ncard_angleCut_image_le {θ : Fin s → ℝ} (hθ : ∀ i, 0 ≤ θ i ∧ θ i < 2 * π) :
     (angleCut θ '' Set.Ico 0 π).ncard ≤ s + 1 := by
   classical
@@ -159,9 +160,9 @@ theorem ncard_angleCut_image_le {θ : Fin s → ℝ} (hθ : ∀ i, 0 ≤ θ i �
         Set.ncard_le_ncard_of_injOn g hmaps hinj
     _ = s + 1 := by rw [Set.ncard_coe_finset, card_range]
 
-/-- `supp:lem3`, the proof: "The weight of the new cut can be computed in `O(s)` time because this is the
-number of edges affected by moving a single vertex to the other side of the cut." Moving `i` out of
-`C`. -/
+/-- `supp:lem3`, the proof: "The weight of the new cut can be computed in `O(s)` time because this
+is the number of edges affected by moving a single vertex to the other side of the cut." Moving `i`
+out of `C`. -/
 theorem cutWeight_erase {W : Fin s → Fin s → ℝ} (hW : ∀ i j, W i j = W j i) {C : Finset (Fin s)}
     {i : Fin s} (hi : i ∈ C) :
     cutWeight W (C.erase i) = cutWeight W C - ∑ j ∈ Cᶜ, W i j + ∑ j ∈ C.erase i, W i j := by
@@ -189,8 +190,8 @@ theorem cutWeight_insert {W : Fin s → Fin s → ℝ} (hW : ∀ i j, W i j = W 
   ring
 
 /-- `supp:lem3`, the proof: "sorting the elements of `θ`, which if can done with a reasonable method
-takes `O(s log s)` time". The charge `mergeSortBound s` of line 6 bounds the comparisons of merge sort
-on the `s` angles, which returns them sorted (`External.MergeSort.sort_spec`). -/
+takes `O(s log s)` time". The charge `mergeSortBound s` of line 6 bounds the comparisons of merge
+sort on the `s` angles, which returns them sorted (`External.MergeSort.sort_spec`). -/
 theorem sort_cost_le_mergeSortBound (θ : List ℝ) :
     List.Pairwise (· ≤ ·) (Cslib.Algorithms.Lean.TimeM.mergeSort θ).ret ∧
       (Cslib.Algorithms.Lean.TimeM.mergeSort θ).ret.Perm θ ∧
@@ -241,8 +242,8 @@ theorem bisectionSteps_spec {len ε : ℝ} (hε : 0 < ε) (hlen : ε ≤ len) :
     rw [lt_div_iff₀ (by positivity)]
     linarith
 
-/-- `supp:thm2`, the proof: "we search for `α` on the interval `[0, 6]` for a fixed level of precision
-(0.1), so the search terminates after `log₂((6 - 0)/0.1)` steps": six. -/
+/-- `supp:thm2`, the proof: "we search for `α` on the interval `[0, 6]` for a fixed level of
+precision (0.1), so the search terminates after `log₂((6 - 0)/0.1)` steps": six. -/
 theorem supp_thm2_steps : bisectionSteps 6 (1 / 10) = 6 := by
   have h60 : (6 : ℝ) / (1 / 10) = 60 := by norm_num
   rw [bisectionSteps, h60, Nat.ceil_eq_iff (by norm_num)]
@@ -295,7 +296,8 @@ theorem supp_thm2_remark {ε : ℝ} (hε : 0 < ε) {n k Q : ℕ} (hn : 1 ≤ n) 
     gcongr
   have h3 : Real.logb 2 (n ^ 4 * k * (4 / ε)) =
       4 * Real.logb 2 n + Real.logb 2 k + Real.logb 2 (4 / ε) := by
-    rw [Real.logb_mul (by positivity) (by positivity), Real.logb_mul (by positivity) (by positivity),
+    rw [Real.logb_mul (by positivity) (by positivity),
+      Real.logb_mul (by positivity) (by positivity),
       Real.logb_pow]
     push_cast
     ring

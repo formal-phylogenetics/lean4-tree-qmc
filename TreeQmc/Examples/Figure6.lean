@@ -19,9 +19,8 @@ path from `0` to `17` hang, in order, the subtrees `((1, 2), 3)`, `((4, 5), 6)`,
 * `main_multilabel_example`: "if leaves 4 and 5 are both relabeled by artificial taxon `M`, the
   quartet on `0, 17|4, 5` corresponds to quartet `0, 17|M, M` [which] has no topological information
   and should not be counted. The other quartets `0, 17|4, 6` and `0, 17|5, 6` correspond to
-  `0, 17|M, 6` and thus should be counted": the subtree on `4, 5, 6` then gives `g₀ = 2` pairs instead
-  of `C(3, 2) = 3`, and `B[0, 17] = 15`.
--/
+  `0, 17|M, 6` and thus should be counted": the subtree on `4, 5, 6` then gives `g₀ = 2` pairs
+  instead of `C(3, 2) = 3`, and `B[0, 17] = 15`. -/
 
 @[expose] public noncomputable section
 
@@ -161,9 +160,10 @@ private lemma ex_imp_one : ∀ m, fig6MLabelling.imp m = 1 := fun _ => rfl
 species. -/
 private lemma ex_valid : fig6MLabelling.IsValid := ⟨by decide, fun _ _ => rfl⟩
 
-/-- `main:multilabel-example`: with `4` and `5` relabelled by `M`, the pairs of distinct labels below
-the root of the subtree on `4, 5, 6` are the two `{4, 6}`, `{5, 6}` (`g₀ = 2`, where the singly labeled
-count is `C(3, 2) = 3`), and `B[0, 17] = 15`: the quartet `0, 17 | 4, 5` is not counted. -/
+/-- `main:multilabel-example`: with `4` and `5` relabelled by `M`, the pairs of distinct labels
+below the root of the subtree on `4, 5, 6` are the two `{4, 6}`, `{5, 6}` (`g₀ = 2`, where the
+singly labeled count is `C(3, 2) = 3`), and `B[0, 17] = 15`: the quartet `0, 17 | 4, 5` is not
+counted. -/
 theorem main_multilabel_example :
     g0 fig6MLabelling {4, 5, 6} = 2 ∧ pairWeight fig6MLabelling ∅ {4, 5, 6} = 2 ∧
       bad fig6MLabelling fig6Tree (some 0) (some 17) = 15 := by

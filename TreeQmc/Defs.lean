@@ -161,21 +161,22 @@ def importance (T : RTree S) (z : S) : ℝ :=
 
 end RTree
 
-/-- The tree `T_Z = (6, 7, (0, 9)X)Z` of the example of Fig. 1 and Eq. 5, on the species `0, …, 10`. -/
+/-- The tree `T_Z = (6, 7, (0, 9)X)Z` of the example of Fig. 1 and Eq. 5, on the species `0, …, 10`.
+-/
 def exampleTZ : RTree (Fin 11) :=
   .node [.leaf 6, .leaf 7, .node [.leaf 0, .leaf 9]]
 
 /-! ## Seeking a cut: the cost of the search for `α` -/
 
-/-- The comparisons of merge sort on `s` numbers, at most `s ⌈log₂ s⌉`: "sorting the elements of `θ`,
-which if can done with a reasonable method takes `O(s log s)` time". -/
+/-- The comparisons of merge sort on `s` numbers, at most `s ⌈log₂ s⌉`: "sorting the elements of
+`θ`, which if can done with a reasonable method takes `O(s log s)` time". -/
 def mergeSortBound (s : ℕ) : ℕ := s * Nat.clog 2 s
 
-/-- The operations of Algorithm 4 with `N` restarts and `M` iterations of gradient descent on a graph
-with `s` vertices, sorting with `sort s` comparisons: line 1 (`s`); then `N` times: line 4 (`s`),
-line 5 (`M` steps, each evaluating `f` and `∇f`, `s²` terms each), line 6 (`sort s`), line 7 (`s` to
-read the cut off the angles and `s²` for its weight), lines 9-19 (at most `s + 1` cuts, each by
-moving one vertex, at `s` each). -/
+/-- The operations of Algorithm 4 with `N` restarts and `M` iterations of gradient descent on a
+graph with `s` vertices, sorting with `sort s` comparisons: line 1 (`s`); then `N` times: line 4
+(`s`), line 5 (`M` steps, each evaluating `f` and `∇f`, `s²` terms each), line 6 (`sort s`), line 7
+(`s` to read the cut off the angles and `s²` for its weight), lines 9-19 (at most `s + 1` cuts, each
+by moving one vertex, at `s` each). -/
 def alg4Cost (sort : ℕ → ℕ) (N M s : ℕ) : ℕ :=
   s + N * (s + M * (2 * s ^ 2) + sort s + (s + s ^ 2) + (s + 1) * s)
 
@@ -270,7 +271,8 @@ def leafSetAt (t : GeneTree X) (v : List Bool) : Finset X :=
 /-- The taxa at the leaves not below `v`, those "above" `v`. -/
 def leafSetAbove (t : GeneTree X) (v : List Bool) : Finset X := t.leafSet \ t.leafSetAt v
 
-/-- The vertex of the leaf labelled `x`: the path from the root to the leftmost leaf labelled `x`. -/
+/-- The vertex of the leaf labelled `x`: the path from the root to the leftmost leaf labelled `x`.
+-/
 def addrOf : GeneTree X → X → List Bool
   | leaf _, _ => []
   | node l r, x => if x ∈ l.leaves then false :: l.addrOf x else true :: r.addrOf x
@@ -278,7 +280,8 @@ def addrOf : GeneTree X → X → List Bool
 /-- `lca(x, y)`: the longest common prefix of the paths from the root to `x` and to `y`. -/
 def lca (t : GeneTree X) (x y : X) : List Bool := commonPrefix (t.addrOf x) (t.addrOf y)
 
-/-- The prefix `p[v]` for `g`: the sum of `g` over the subtrees off the path from the root to `v`. -/
+/-- The prefix `p[v]` for `g`: the sum of `g` over the subtrees off the path from the root to `v`.
+-/
 def pathSum (t : GeneTree X) (g : Finset X → ℝ) (v : List Bool) : ℝ :=
   ∑ i ∈ range v.length, g (t.leafSetAt (offChild v i))
 
@@ -327,10 +330,10 @@ def quartetWeight {k : ℕ} (ts : Fin k → GeneTree S) (q : QuartetTree L) : �
         (ts i).Displays m n o p
       then ℓ.imp m * ℓ.imp n * ℓ.imp o * ℓ.imp p else 0) / 8
 
-/-- `B[X, Y]` for the gene tree `t` (`eq:13`, Eq. 13): the total weight `I(m) I(n) I(z) I(w)` of the quartets
-`m, n | z, w` displayed by `t` with `m` labelled `X`, `n` labelled `Y`, and `z, w` labelled by two
-distinct labels other than `X, Y`. The pairs `{z, w}` are unordered: the double sum counts each
-twice. -/
+/-- `B[X, Y]` for the gene tree `t` (`eq:13`, Eq. 13): the total weight `I(m) I(n) I(z) I(w)` of the
+quartets `m, n | z, w` displayed by `t` with `m` labelled `X`, `n` labelled `Y`, and `z, w` labelled
+by two distinct labels other than `X, Y`. The pairs `{z, w}` are unordered: the double sum counts
+each twice. -/
 def bad (t : GeneTree S) (X Y : L) : ℝ :=
   (∑ m ∈ t.leafSet, ∑ n ∈ t.leafSet, ∑ z ∈ t.leafSet, ∑ w ∈ t.leafSet,
     if ℓ.label m = X ∧ ℓ.label n = Y ∧ ℓ.label z ≠ ℓ.label w ∧ ℓ.label z ≠ X ∧
@@ -377,7 +380,8 @@ def tripletTable (c g : Finset S → ℝ) (t : GeneTree S) (v : List Bool) : ℝ
 def labelsAt (t : GeneTree S) (v : List Bool) : Finset L := (t.leafSetAt v).image ℓ.label
 
 /-- Algorithm 2, lines 4-21: `A_v[X, Y] + L_v[X, Y] + R_v[X, Y]`, for `X` below `v.left` and `Y`
-below `v.right`, from the tables of Algorithm 1 and the counts at `v`, by the formulas of Lemma 4. -/
+below `v.right`, from the tables of Algorithm 1 and the counts at `v`, by the formulas of Lemma 4.
+-/
 def alg2Step (t : GeneTree S) (v : List Bool) (X Y : L) : ℝ :=
   let vl := v ++ [false]
   let vr := v ++ [true]

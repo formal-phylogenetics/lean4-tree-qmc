@@ -135,9 +135,9 @@ theorem alg2Iterations_eq (t : GeneTree S) :
   refine Finset.sum_congr rfl fun v _ => Finset.sum_congr rfl fun p _ => ?_
   cases ℓ.isArt p.1 <;> cases ℓ.isArt p.2 <;> simp
 
-/-- `supp:thm1`, the proof: "If both `X` and `Y` are singletons, then there is only one unique `v` at which
-`B[X, Y]` or `B[Y, X]` are updated because `v` must be the LCA of `X` and `Y`. As a result, ... the
-number of triplets for all singleton pairs of `X` and `Y` is `O(a²)`." -/
+/-- `supp:thm1`, the proof: "If both `X` and `Y` are singletons, then there is only one unique `v`
+at which `B[X, Y]` or `B[Y, X]` are updated because `v` must be the LCA of `X` and `Y`. As a result,
+... the number of triplets for all singleton pairs of `X` and `Y` is `O(a²)`." -/
 theorem triplesSS_le (hℓ : ℓ.IsValid) (ht : t.leaves.Nodup)
     (hΛ : ∀ m ∈ t.leaves, ℓ.label m ∈ Λ) : triplesSS ℓ t ≤ numSingletons ℓ Λ ^ 2 := by
   rw [triplesSS, triplesOfKind, numSingletons, sq, ← Finset.card_product]
@@ -158,10 +158,10 @@ theorem triplesSS_le (hℓ : ℓ.IsValid) (ht : t.leaves.Nodup)
     obtain rfl := gc_eq_of_label_eq hℓ hp.2.2.2 hyY hyY'
     rw [← lca_eq_of_mem ht (b := false) hx hy, ← lca_eq_of_mem ht (b := false) hx' hy']
 
-/-- `supp:thm1`, the proof: "If `X` is a singleton and `Y` is an artificial taxon, the number of `v` is
-`O(h)`, where `h` is the height of `T`, because `v` must be one of the ancestors of `X`. In this
-case, the number of the triplets is `O(abh)`. The same holds in the case where `Y` is a singleton and
-`X` is an artificial taxa." -/
+/-- `supp:thm1`, the proof: "If `X` is a singleton and `Y` is an artificial taxon, the number of `v`
+is `O(h)`, where `h` is the height of `T`, because `v` must be one of the ancestors of `X`. In this
+case, the number of the triplets is `O(abh)`. The same holds in the case where `Y` is a singleton
+and `X` is an artificial taxa." -/
 theorem triplesSA_le (hℓ : ℓ.IsValid) (ht : t.leaves.Nodup)
     (hΛ : ∀ m ∈ t.leaves, ℓ.label m ∈ Λ) :
     triplesSA ℓ t ≤ 2 * numSingletons ℓ Λ * numArtificial ℓ Λ * t.height := by
@@ -198,8 +198,9 @@ theorem triplesSA_le (hℓ : ℓ.IsValid) (ht : t.leaves.Nodup)
         numSingletons ℓ Λ * numArtificial ℓ Λ * t.height := add_le_add hFT hTF
     _ = 2 * numSingletons ℓ Λ * numArtificial ℓ Λ * t.height := by ring
 
-/-- `supp:thm1`, the proof: "If both `X` and `Y` are artificial taxa, then the number of `v` is `O(n)`
-since `v` could be any inner node in the tree, and hence the number of triplets is `O(b² n)`." -/
+/-- `supp:thm1`, the proof: "If both `X` and `Y` are artificial taxa, then the number of `v` is
+`O(n)` since `v` could be any inner node in the tree, and hence the number of triplets is
+`O(b² n)`." -/
 theorem triplesAA_le (hΛ : ∀ m ∈ t.leaves, ℓ.label m ∈ Λ) :
     triplesAA ℓ t ≤ numArtificial ℓ Λ ^ 2 * t.leaves.length := by
   have hI := card_internalVertices t

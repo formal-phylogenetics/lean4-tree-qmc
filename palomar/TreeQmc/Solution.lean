@@ -47,13 +47,14 @@ theorem goodEdge_quartetWeight {S L : Type*} [DecidableEq S] [DecidableEq L] [Fi
   funext q
   exact Model.quartetWeight_eq ℓ ts q
 
-/-- **Normalization**: each gene tree casts one vote, split over the three quartet trees, on each set
-of four labels. -/
+/-- **Normalization**: each gene tree casts one vote, split over the three quartet trees, on each
+set of four labels. -/
 theorem one_vote {S L : Type*} [Fintype S] [DecidableEq S] [Fintype L] [DecidableEq L]
     (ℓ : Labelling S L) {k : ℕ} (ts : Fin k → Model.GeneTree S)
     (hts : ∀ i, (ts i).leaves.Nodup ∧ (ts i).leafSet = univ) {q : Finset L} (hq : q.card = 4)
     (hnorm : ∀ D ∈ q, ∑ m with ℓ.label m = D, ℓ.imp m = 1) :
-    ∑ r ∈ univ.filter (fun r : Model.QuartetTree L => r.taxa = q), Model.quartetWeight ℓ ts r = k := by
+    ∑ r ∈ univ.filter (fun r : Model.QuartetTree L => r.taxa = q),
+      Model.quartetWeight ℓ ts r = k := by
   rw [Model.sum_treesOn_quartetWeight]
   exact TreeQmc.quartetWeight_treesOn ℓ _ (fun i => by simpa using hts i) hq hnorm
 

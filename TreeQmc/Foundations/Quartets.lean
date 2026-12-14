@@ -111,8 +111,8 @@ theorem clusters_laminar (ht : t.leaves.Nodup) {C D : Finset X} (hC : C ∈ t.cl
   · exact Or.inl (leafSetAt_subset_of_prefix t h')
 
 /-- No taxon is below both a vertex under `p ++ [b]` and a vertex under `p ++ [!b]`. -/
-theorem not_mem_leafSetAt_both_children (ht : t.leaves.Nodup) {p w₁ w₂ : List Bool} {b : Bool} {x : X}
-    (h₁ : p ++ [b] <+: w₁) (h₂ : p ++ [!b] <+: w₂) (hx₁ : x ∈ t.leafSetAt w₁)
+theorem not_mem_leafSetAt_both_children (ht : t.leaves.Nodup) {p w₁ w₂ : List Bool} {b : Bool}
+    {x : X} (h₁ : p ++ [b] <+: w₁) (h₂ : p ++ [!b] <+: w₂) (hx₁ : x ∈ t.leafSetAt w₁)
     (hx₂ : x ∈ t.leafSetAt w₂) : False := by
   have e₁ := h₁.trans ((mem_leafSetAt_iff ht).1 hx₁).2
   have e₂ := h₂.trans ((mem_leafSetAt_iff ht).1 hx₂).2

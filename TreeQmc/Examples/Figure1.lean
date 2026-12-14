@@ -38,7 +38,8 @@ inductive Fig1Label
   | s1 | s2 | s8 | s10 | Y | Z
   deriving DecidableEq
 
-/-- The gene tree of Fig. 1, rooted on the edge between the vertex of `1, 10` and that of `(7, 6)`. -/
+/-- The gene tree of Fig. 1, rooted on the edge between the vertex of `1, 10` and that of `(7, 6)`.
+-/
 def fig1Tree : GeneTree (Fin 11) :=
   .node (.node (.leaf 1) (.leaf 10))
     (.node (.node (.leaf 7) (.leaf 6))
@@ -155,16 +156,16 @@ theorem fig1_table :
     | (simp only [ex_f_eq fig1N1 rfl, ex_f_eq fig1N2 rfl]
        norm_num +decide [ex_cls, Finset.sum_insert, ex_imp1, ex_imp2])
 
-/-- `fig1:votes`, the caption: "quartet `1, Y|2, Z` gets six votes by taking either species 5, 3, or 4 for label
-`Y` and either species 0 or 9 for label `Z`". -/
+/-- `fig1:votes`, the caption: "quartet `1, Y|2, Z` gets six votes by taking either species 5, 3, or
+4 for label `Y` and either species 0 or 9 for label `Z`". -/
 theorem fig1_caption_votes (y z : Fin 11) (hy : fig1Label y = .Y) (hz : fig1Label z = .Z) :
     fig1Tree.Displays 1 y 2 z ↔ z = 0 ∨ z = 9 := by
   revert y z
   decide
 
-/-- `fig1:votes`, the caption: "In the uniform normalization scheme (column n1), we simply divide column n0 by
-the total number of votes cast in the unnormalized case": twelve votes on `{1, 2, Y, Z}` and one on
-`{1, 2, 8, 10}`. -/
+/-- `fig1:votes`, the caption: "In the uniform normalization scheme (column n1), we simply divide
+column n0 by the total number of votes cast in the unnormalized case": twelve votes on
+`{1, 2, Y, Z}` and one on `{1, 2, 8, 10}`. -/
 theorem fig1_votes_cast :
     f0 fig1N0 fig1Tree .s1 .s2 .Z .Y + f0 fig1N0 fig1Tree .s1 .Z .s2 .Y +
         f0 fig1N0 fig1Tree .s1 .Y .s2 .Z = 12 ∧
@@ -185,13 +186,13 @@ private lemma ex_filter_missing (D : Fig1Label) :
     (fig1TreeMissing.leafSet.filter fun m => fig1Label m = D) = (ex_cls D).erase 0 := by
   cases D <;> decide
 
-/-- `main:n2-normalizes-missing`: `main:n2-normalizes` needs every species in the gene tree. On the gene tree of Fig. 1
-without the species `0`, the importance values of the leaves labelled `Z` sum to `5/6`, and the three
-quartet trees on `{1, 2, Y, Z}` share `5/6` of a vote, not one: the importance values of Eq. 5,
-shared by all the gene trees, normalize the weights of a gene tree only when every species is one
-of its leaves. (Han, Molloy 2025, *Improved robustness to gene tree incompleteness, estimation
-errors, and systematic homology errors with weighted TREE-QMC*, Syst. Biol., recompute the values for
-each gene tree.) -/
+/-- `main:n2-normalizes-missing`: `main:n2-normalizes` needs every species in the gene tree. On the
+gene tree of Fig. 1 without the species `0`, the importance values of the leaves labelled `Z` sum to
+`5/6`, and the three quartet trees on `{1, 2, Y, Z}` share `5/6` of a vote, not one: the importance
+values of Eq. 5, shared by all the gene trees, normalize the weights of a gene tree only when every
+species is one of its leaves. (Han, Molloy 2025, *Improved robustness to gene tree incompleteness,
+estimation errors, and systematic homology errors with weighted TREE-QMC*, Syst. Biol., recompute
+the values for each gene tree.) -/
 theorem fig1_missing_not_normalized :
     ∑ m ∈ fig1TreeMissing.leafSet with fig1Label m = .Z, fig1N2.imp m = 5 / 6 ∧
       f fig1N2 fig1TreeMissing .s1 .s2 .Z .Y + f fig1N2 fig1TreeMissing .s1 .Z .s2 .Y +

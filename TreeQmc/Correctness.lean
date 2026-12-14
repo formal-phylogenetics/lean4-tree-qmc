@@ -280,7 +280,8 @@ private theorem cor_sum_pairs (ht : t.leaves.Nodup) (G : S → S → ℝ) (hG : 
   simp only [Finset.mem_product] at h1 h2
   exact Finset.disjoint_left.1 (disjoint_leafSetAt_children ht v) h1.1 h2.1
 
-/-- **Supplement, Eq. 3** (`supp:eq:3`): `B[X, Y] = B[Y, X] = ∑_{v ∈ V(T)} (B_v[X, Y] + B_v[Y, X])`. -/
+/-- **Supplement, Eq. 3** (`supp:eq:3`): `B[X, Y] = B[Y, X] = ∑_{v ∈ V(T)} (B_v[X, Y] + B_v[Y, X])`.
+-/
 theorem supp_equation3 (ht : t.leaves.Nodup) {X Y : L} (hXY : X ≠ Y) :
     bad ℓ t X Y = bad ℓ t Y X ∧
       bad ℓ t X Y = ∑ v ∈ t.internalVertices, (Bv ℓ t v X Y + Bv ℓ t v Y X) := by
@@ -306,9 +307,9 @@ theorem supp_equation3 (ht : t.leaves.Nodup) {X Y : L} (hXY : X ≠ Y) :
   rw [key hXY, key hXY.symm]
   exact Finset.sum_congr rfl fun v _ => add_comm _ _
 
-/-- `supp:lem5`, the proof: `B_v[X, Y] = A_v[X, Y] + L_v[X, Y] + R_v[X, Y]`: a quartet `m, n | z, w` with `m` below `v.left`
-and `n` below `v.right` has `z, w` both above `v`, both below `v.left` or both below `v.right` (the
-proof of Lemma 5). -/
+/-- `supp:lem5`, the proof: `B_v[X, Y] = A_v[X, Y] + L_v[X, Y] + R_v[X, Y]`: a quartet `m, n | z, w`
+with `m` below `v.left` and `n` below `v.right` has `z, w` both above `v`, both below `v.left` or
+both below `v.right` (the proof of Lemma 5). -/
 theorem Bv_eq (ht : t.leaves.Nodup) (v : List Bool) (X Y : L) :
     Bv ℓ t v X Y = Av ℓ t v X Y + Lv ℓ t v X Y + Rv ℓ t v X Y := by
   simp only [Bv, Av, Lv, Rv, cor_quartetsAt_eq]
@@ -411,8 +412,8 @@ private theorem cor_f_rec (ht : t.leaves.Nodup) (g : Finset S → ℝ) (Y : L) {
     ring
 
 /-- **Supplement, Eq. 8** (`supp:eq:8`), the recurrence of `f_{Y,0}` that Algorithm 1 computes:
-`f_{Y,0}[leaf] = 0` and `f_{Y,0}[u] = f_{Y,0}[u.left] + f_{Y,0}[u.right] + c_Y[u.left] g_Y[u.right] +
-c_Y[u.right] g_Y[u.left]`. -/
+`f_{Y,0}[leaf] = 0` and `f_{Y,0}[u] = f_{Y,0}[u.left] + f_{Y,0}[u.right] +`
+`c_Y[u.left] g_Y[u.right] + c_Y[u.right] g_Y[u.left]`. -/
 theorem supp_equation8 (ht : t.leaves.Nodup) (Y : L) {u : List Bool} :
     (∀ z, t.subtreeAt u = some (.leaf z) → fY0 ℓ t Y u = 0) ∧
       (t.IsInternal u → fY0 ℓ t Y u =
@@ -422,8 +423,9 @@ theorem supp_equation8 (ht : t.leaves.Nodup) (Y : L) {u : List Bool} :
   simp only [cor_fY0_eq]
   exact cor_f_rec ht (gY ℓ Y) Y
 
-/-- **Supplement, Eq. 9** (`supp:eq:9`), the recurrence of `f_{Y,X}`: `f_{Y,X}[v] = f_{Y,X}[v.left] +
-f_{Y,X}[v.right] + c_Y[v.left] g_{X,Y}[v.right] + c_Y[v.right] g_{X,Y}[v.left]`, and `0` at a leaf. -/
+/-- **Supplement, Eq. 9** (`supp:eq:9`), the recurrence of `f_{Y,X}`:
+`f_{Y,X}[v] = f_{Y,X}[v.left] + f_{Y,X}[v.right] +`
+`c_Y[v.left] g_{X,Y}[v.right] + c_Y[v.right] g_{X,Y}[v.left]`, and `0` at a leaf. -/
 theorem supp_equation9 (ht : t.leaves.Nodup) (Y X : L) {u : List Bool} :
     (∀ z, t.subtreeAt u = some (.leaf z) → fYX ℓ t Y X u = 0) ∧
       (t.IsInternal u → fYX ℓ t Y X u =
@@ -771,7 +773,8 @@ theorem lemma4_A (hℓ : ℓ.IsValid) (ht : t.leaves.Nodup) {v : List Bool}
 A_v[Y, X] + L_v[Y, X] + R_v[Y, X])`. -/
 theorem lemma5 (ht : t.leaves.Nodup) {X Y : L} (hXY : X ≠ Y) :
     bad ℓ t X Y = ∑ v ∈ t.internalVertices,
-      (Av ℓ t v X Y + Lv ℓ t v X Y + Rv ℓ t v X Y + Av ℓ t v Y X + Lv ℓ t v Y X + Rv ℓ t v Y X) := by
+      (Av ℓ t v X Y + Lv ℓ t v X Y + Rv ℓ t v X Y +
+        Av ℓ t v Y X + Lv ℓ t v Y X + Rv ℓ t v Y X) := by
   rw [(supp_equation3 ht hXY).2]
   refine Finset.sum_congr rfl fun v _ => ?_
   rw [Bv_eq ht, Bv_eq ht]
@@ -887,10 +890,10 @@ private theorem cor_pairWeight_erase {E : Finset L} {s : Finset S} {y : S} (hy :
   · refine Finset.sum_eq_zero fun w _ => ?_
     simp [hy]
 
-/-- **Lemma 6** (`supp:lem6`, Eq. 17): `G[X, Y] + B[X, Y] = g_{X,Y}[r] c_X[r] c_Y[r]` at the root `r`
-for artificial taxa `X ≠ Y`; for a singleton, "set `c_X[r] = 1` ... compute `g_{X,Y}[r]` by setting
-`c_X[r]` to 0 and subtracting 1 from `c₀[r]`", the formulas of Algorithm 3. The singletons are
-taxa of the gene tree (no missing data). -/
+/-- **Lemma 6** (`supp:lem6`, Eq. 17): `G[X, Y] + B[X, Y] = g_{X,Y}[r] c_X[r] c_Y[r]` at the root
+`r` for artificial taxa `X ≠ Y`; for a singleton, "set `c_X[r] = 1` ... compute `g_{X,Y}[r]` by
+setting `c_X[r]` to 0 and subtracting 1 from `c₀[r]`", the formulas of Algorithm 3. The singletons
+are taxa of the gene tree (no missing data). -/
 theorem lemma6 (hℓ : ℓ.IsValid) (ht : t.leaves.Nodup) {X Y : L} (hXY : X ≠ Y)
     (hXs : ℓ.isArt X = false → ∃ x ∈ t.leafSet, ℓ.label x = X)
     (hYs : ℓ.isArt Y = false → ∃ y ∈ t.leafSet, ℓ.label y = Y) :

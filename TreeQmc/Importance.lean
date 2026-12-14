@@ -6,15 +6,16 @@ public import Mathlib.Tactic.NormNum
 /-!
 # Nonuniform normalization: importance values from the divide phase (Eq. 5)
 
-Han, Molloy 2023, Methods, "TREE-QMC: quartet weight normalization": "artificial taxon `Z` represents
-species `Z = {0, 6, 7, 9}` but species 0 and 9 were previously labeled by artificial taxon `X`. This
-relationship can be represented as the rooted 'phylogenetic' tree `T_Z` given by Newick string:
-`(6, 7, (0, 9)X)Z`. We use `T_Z` to assign importance values to all species `z ∈ Z`, specifically
+Han, Molloy 2023, Methods, "TREE-QMC: quartet weight normalization": "artificial taxon `Z`
+represents species `Z = {0, 6, 7, 9}` but species 0 and 9 were previously labeled by artificial
+taxon `X`. This relationship can be represented as the rooted 'phylogenetic' tree `T_Z` given by
+Newick string: `(6, 7, (0, 9)X)Z`. We use `T_Z` to assign importance values to all species `z ∈ Z`,
+specifically
 
   `I(z) = ∏_{v ∈ path(T_Z, z)} 1 / outdegree(v)`,     (5)
 
-where `path(T_Z, z)` contains the vertices on the path in `T_Z` from the root to the leaf labeled `z`,
-excluding the leaf. [...] By construction, `∑_{z ∈ Z} I(z) = 1`."
+where `path(T_Z, z)` contains the vertices on the path in `T_Z` from the root to the leaf labeled
+`z`, excluding the leaf. [...] By construction, `∑_{z ∈ Z} I(z) = 1`."
 
 * `RTree` (in `TreeQmc.Defs`): rooted trees whose vertices may have any number of children, with
   species at the leaves; `RTree.WellFormed`: every internal vertex has a child;
@@ -51,8 +52,8 @@ private lemma lbl_importance_node {cs : List (RTree S)} {z : S} (h : z ∈ (node
   rw [lbl_importance_eq, outdegrees]
   simp [h, List.map_flatten, List.prod_flatten, List.map_map, lbl_importance_eq, Function.comp_def]
 
-/-- The importance of a leaf `z` of the child `c` in the children `cs`, whose leaves are distinct, is
-its importance in `c`: in every other child, `z` is not a leaf. -/
+/-- The importance of a leaf `z` of the child `c` in the children `cs`, whose leaves are distinct,
+is its importance in `c`: in every other child, `z` is not a leaf. -/
 private lemma lbl_prod_importance {cs : List (RTree S)} (hnd : (cs.map leaves).flatten.Nodup)
     {c : RTree S} (hc : c ∈ cs) {z : S} (hz : z ∈ c.leaves) :
     (cs.map fun c => c.importance z).prod = c.importance z := by

@@ -210,8 +210,8 @@ theorem lemma1 {ℓ : Labelling S L} (hℓ : ℓ.IsValid) (s : Finset S) :
   rw [lbl_pairWeight_eq hℓ (by simp) s, sdiff_empty, g0, G1, G2]
 
 /-- `supp:eq:4`: the pairs with labels other than the artificial taxon `Y` have total weight `g_Y`
-(Supplement, Eq. 4, as the proof of Lemma 4 uses it: "`Y` must be excluded when `Z` and `W` are selected, and
-thus `g_Y[u]` is used instead of `g₀[u]`"). -/
+(Supplement, Eq. 4, as the proof of Lemma 4 uses it: "`Y` must be excluded when `Z` and `W` are
+selected, and thus `g_Y[u]` is used instead of `g₀[u]`"). -/
 theorem pairWeight_singleton_eq_gY {ℓ : Labelling S L} (hℓ : ℓ.IsValid) {Y : L}
     (hY : ℓ.isArt Y = true) (s : Finset S) :
     pairWeight ℓ {Y} s = gY ℓ Y s := by

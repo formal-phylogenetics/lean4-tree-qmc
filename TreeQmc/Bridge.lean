@@ -143,7 +143,8 @@ theorem isQuartetTree_iff {X : Type*} [DecidableEq X] (s : Finset (Finset X)) :
     IsQuartetTree s ↔ Phylogenetics.IsQuartetTree s := Iff.rfl
 
 /-- The quartet tree of `Phylogenetics` with the same cherries. -/
-def QuartetTree.toLib {X : Type*} [DecidableEq X] (q : QuartetTree X) : Phylogenetics.QuartetTree X :=
+def QuartetTree.toLib {X : Type*} [DecidableEq X] (q : QuartetTree X) :
+    Phylogenetics.QuartetTree X :=
   ⟨q.val, q.property⟩
 
 theorem separated_toLib {X : Type*} [DecidableEq X] (q : QuartetTree X) (a e : X) :
@@ -153,7 +154,8 @@ theorem taxa_toLib {X : Type*} [DecidableEq X] (q : QuartetTree X) :
     Phylogenetics.QuartetTree.taxa q.toLib = q.taxa := rfl
 
 /-- The quartet trees of the Challenge and of `Phylogenetics` correspond. -/
-def QuartetTree.equivLib {X : Type*} [DecidableEq X] : QuartetTree X ≃ Phylogenetics.QuartetTree X :=
+def QuartetTree.equivLib {X : Type*} [DecidableEq X] :
+    QuartetTree X ≃ Phylogenetics.QuartetTree X :=
   ⟨QuartetTree.toLib, fun q => ⟨q.val, q.property⟩, fun _ => rfl, fun _ => rfl⟩
 
 theorem badEdge_eq {L : Type*} [Fintype L] [DecidableEq L] (w : Phylogenetics.QuartetTree L → ℝ)

@@ -194,8 +194,8 @@ theorem algorithm1_prefix (g : Finset S → ℝ) {v : List Bool} (hv : (t.subtre
     prefixTable g t 0 v = t.pathSum g v := by
   rw [cor_prefixTable g t 0 v hv, zero_add]
 
-/-- `supp:alg1` (lines 11-23): the postorder traversal computes `f_{Y,0}` and `f_{Y,X}` ("Algorithm 1
-computes `f_{Y,0}[v]` according to the following recurrence"). -/
+/-- `supp:alg1` (lines 11-23): the postorder traversal computes `f_{Y,0}` and `f_{Y,X}` ("Algorithm
+1 computes `f_{Y,0}[v]` according to the following recurrence"). -/
 theorem algorithm1_triplets (ht : t.leaves.Nodup) (X Y : L) (v : List Bool) :
     tripletTable (cnt ℓ Y) (gY ℓ Y) t v = fY0 ℓ t Y v ∧
       tripletTable (cnt ℓ Y) (gXY ℓ X Y) t v = fYX ℓ t Y X v :=
