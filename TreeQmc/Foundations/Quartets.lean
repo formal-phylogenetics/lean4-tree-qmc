@@ -455,11 +455,82 @@ theorem displays_iff_displays_unroot [Fintype X] (hu : t.leafSet = univ)
   rw [displays_iff_geneTreeDisplays hab hac hae hbc hbe hce (hmem a) (hmem b) (hmem c) (hmem e),
     displays_unroot_quartetTree_iff]
 
+/-- Each cluster `A` of a binary hierarchy is the set of the taxa of a gene tree with distinct leaf
+labels whose clusters are the clusters of the hierarchy inside `A`. -/
+theorem fdn_exists_geneTree_of_mem_binaryHierarchy [Fintype X] {H : Finset (Finset X)}
+    (hH : IsBinaryHierarchy H) : ∀ n, ∀ A ∈ H, A.card = n →
+      ∃ s : GeneTree X, s.leaves.Nodup ∧ s.leafSet = A ∧ s.clusters = H.filter (· ⊆ A) := by
+  obtain ⟨hHier, hbin⟩ := hH
+  intro n
+  induction n using Nat.strong_induction_on with
+  | _ n ih =>
+  intro A hA hn
+  by_cases h2 : 2 ≤ A.card
+  · obtain ⟨B, hB, C, hC, hBC, hBCA⟩ := hbin A hA h2
+    have hBne := hHier.2.2.1 B hB
+    have hCne := hHier.2.2.1 C hC
+    have hcard : A.card = B.card + C.card := by
+      rw [← hBCA, Finset.card_union_of_disjoint hBC]
+    obtain ⟨sB, hBnd, hBset, hBcl⟩ :=
+      ih B.card (by have := hCne.card_pos; omega) B hB rfl
+    obtain ⟨sC, hCnd, hCset, hCcl⟩ :=
+      ih C.card (by have := hBne.card_pos; omega) C hC rfl
+    refine ⟨node sB sC, ?_, ?_, ?_⟩
+    · simp only [leaves, List.nodup_append]
+      refine ⟨hBnd, hCnd, fun x hx y hy hxy => ?_⟩
+      subst hxy
+      exact Finset.disjoint_left.1 hBC (hBset ▸ mem_leafSet.2 hx) (hCset ▸ mem_leafSet.2 hy)
+    · rw [leafSet_node, hBset, hCset, hBCA]
+    · rw [clusters, hBset, hCset, hBCA, hBcl, hCcl]
+      have hBA : B ⊆ A := hBCA ▸ Finset.subset_union_left
+      have hCA : C ⊆ A := hBCA ▸ Finset.subset_union_right
+      -- a set inside `A` that misses one of the two children is inside the other
+      have hrest : ∀ {D : Finset X}, D ⊆ A → Disjoint D C → D ⊆ B := fun hDA hdis x hx =>
+        (Finset.mem_union.1 (hBCA ▸ hDA hx)).resolve_right (Finset.disjoint_left.1 hdis hx)
+      have hrest' : ∀ {D : Finset X}, D ⊆ A → Disjoint D B → D ⊆ C := fun hDA hdis x hx =>
+        (Finset.mem_union.1 (hBCA ▸ hDA hx)).resolve_left (Finset.disjoint_left.1 hdis hx)
+      ext D
+      simp only [Finset.mem_insert, Finset.mem_union, Finset.mem_filter]
+      constructor
+      · rintro (rfl | ⟨hD, hDB⟩ | ⟨hD, hDC⟩)
+        · exact ⟨hA, subset_rfl⟩
+        · exact ⟨hD, hDB.trans hBA⟩
+        · exact ⟨hD, hDC.trans hCA⟩
+      · rintro ⟨hD, hDA⟩
+        by_cases hDA' : D = A
+        · exact Or.inl hDA'
+        right
+        rcases hHier.2.2.2 D hD B hB with hDB | hBD | hdis
+        · exact Or.inl ⟨hD, hDB⟩
+        · rcases hHier.2.2.2 D hD C hC with hDC | hCD | hdis'
+          · obtain ⟨b, hb⟩ := hBne
+            exact absurd (hDC (hBD hb)) (Finset.disjoint_left.1 hBC hb)
+          · exact absurd (Finset.Subset.antisymm hDA (hBCA ▸ Finset.union_subset hBD hCD)) hDA'
+          · exact Or.inl ⟨hD, hrest hDA hdis'⟩
+        · exact Or.inr ⟨hD, hrest' hDA hdis⟩
+  · obtain ⟨x, rfl⟩ : ∃ x, A = {x} := Finset.card_eq_one.1 (by
+      have := (hHier.2.2.1 A hA).card_pos
+      omega)
+    refine ⟨leaf x, by simp [leaves], leafSet_leaf x, ?_⟩
+    ext D
+    simp only [clusters, Finset.mem_singleton, Finset.mem_filter]
+    constructor
+    · rintro rfl
+      exact ⟨hA, subset_rfl⟩
+    · rintro ⟨hD, hDx⟩
+      rcases Finset.subset_singleton_iff.1 hDx with rfl | rfl
+      · exact absurd (hHier.2.2.1 _ hD) Finset.not_nonempty_empty
+      · rfl
+
 /-- **Every unrooted binary tree is the unrooted tree of a gene tree.** So the statements about gene
 trees with all the taxa, each once, cover every unrooted binary gene tree, given by any of its
 rootings. -/
 theorem exists_geneTree_of_isBinaryTree [Fintype X] {T : Finset (Finset X)} (hT : IsBinaryTree T) :
     ∃ t : GeneTree X, t.leaves.Nodup ∧ t.leafSet = univ ∧ unroot t.clusters = T := by
-  sorry
+  obtain ⟨H, hH, hHT, hbin⟩ := hT
+  obtain ⟨s, hnd, hset, hcl⟩ := fdn_exists_geneTree_of_mem_binaryHierarchy
+    (isBinaryHierarchy_iff_card_childClusters.2 ⟨hH, hbin⟩) _ univ hH.1 rfl
+  refine ⟨s, hnd, hset, ?_⟩
+  rw [hcl, Finset.filter_true_of_mem fun D _ => Finset.subset_univ D, hHT]
 
 end Phylogenetics.GeneTree
