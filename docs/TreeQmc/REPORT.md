@@ -342,8 +342,10 @@ their abstracts, theorems or text.
 - **QMC.** S. Snir, S. Rao, *Quartets MaxCut: a divide and conquer quartets algorithm*, IEEE/ACM
   TCBB 7 (2010) 704-718, [doi](https://doi.org/10.1109/TCBB.2008.133). The quartet graph with good
   and bad edges, the cut maximizing good minus `α` bad edges with `α` found by binary search, and
-  artificial taxa for the deferred quartets; their Observations bound the best ratio (at most
-  `4|Q|` when the graph has no perfect cut). A faster implementation: *Quartet MaxCut: a fast
+  artificial taxa for the deferred quartets; their Observations bound the best ratio (at least 2,
+  Corollary 2; at most `4|Q|` when the graph has no perfect cut, Observation 5). Snir and Yuster
+  (SIAM J. Comput. 41 (2012) 1466-1480, [doi](https://doi.org/10.1137/11086964X)) study the graph
+  at `α = 2`, where a cut weighs `4m_s − 2m_v` for the quartets it satisfies and violates. A faster implementation: *Quartet MaxCut: a fast
   algorithm for amalgamating quartet trees*, Mol. Phylogenet. Evol. 62 (2012) 1-8,
   [doi](https://doi.org/10.1016/j.ympev.2011.06.021).
 - **wQMC.** E. Avni, R. Cohen, S. Snir, *Weighted quartets phylogenetics*, Syst. Biol. 64 (2015)
@@ -352,6 +354,12 @@ their abstracts, theorems or text.
   maps to one quartet on an artificial taxon add up (2012, Section 2.1.1), and TREE-QMC's supplement
   describes wQMC the same way (TREE-QMC's `n0`); the wQMC and wQFM papers do not say how such
   quartets combine. None of these papers normalizes them.
+- **QMC on small inputs, and its consistency.** QMC does not always return a fully resolved tree
+  on small definitive quartet systems, such as the linked system `{12|35, 13|45, 14|56}` (Moan,
+  Rusinko, Involve 9 (2016) 171-180, [doi](https://doi.org/10.2140/involve.2016.9.171)). Davidson
+  et al. (BMC Genomics 16 (2015) S1, [doi](https://doi.org/10.1186/1471-2164-16-S10-S1)) note that
+  wQMC "may not be statistically consistent" under the multispecies coalescent, "because it is not
+  guaranteed to solve its optimization problem exactly".
 - **MQSST.** M. Lafond, C. Scornavacca, *On the weighted quartet consensus problem*, Theor. Comput.
   Sci. 769 (2019) 1-17, [doi](https://doi.org/10.1016/j.tcs.2018.10.005): NP-hard, with a PTAS and
   an implementable 1/2-approximation.
@@ -393,7 +401,9 @@ quartets and optimizes without listing them; the paper calls it "published durin
 - **wQFM-TREE.** A. Rafi et al., Bioinformatics Advances 5 (2025) vbaf053,
   [doi](https://doi.org/10.1093/bioadv/vbaf053). Adopts TREE-QMC's nonuniform importance values
   ("originally proposed and used in the TREE-QMC method") in a Fiduccia-Mattheyses search; claims
-  `O(n³ k log n)` under balance, for binary (or arbitrarily resolved) gene trees.
+  `O(n³ k log n)` under balance, for binary (or arbitrarily resolved) gene trees. Its introduction
+  counts QMC (Snir, Rao 2010) among the summary methods that are "provably statistically
+  consistent"; QMC's paper proves no such property.
 - **TOB-QMC.** J. Dai, Y. Han, E. K. Molloy, Genome Research (2026),
   [doi](https://doi.org/10.1101/gr.282203.126). Uses TREE-QMC to build a refinement of the tree of
   blobs of a network; its `O(n³ k)` rests on TREE-QMC's Theorem 3.
@@ -407,7 +417,9 @@ quartets and optimizes without listing them; the paper calls it "published durin
   reports that the efficient normalization does not carry over once duplication quartets are
   excluded. QRAFT (Rahman et al., preprint 2026,
   [doi](https://doi.org/10.64898/2026.11.05.764586)) avoids artificial taxa altogether and claims
-  `O(kn log² n)` under balance.
+  `O(kn log² n)` under balance; since its score "does not guarantee that the selected bipartition is
+  a true species-tree edge", a bipartition test guards each division and preserves statistical
+  consistency.
 - **Corrections.** No erratum to the paper. Apart from E1, no later work reports an error in its
   counting algorithm or its complexity theorems. Han's dissertation (*Accurate and Scalable
   Phylogeny Estimation via Graph Cuts*, University of Maryland, 2025, hdl:1903/34726) reprints the
@@ -429,20 +441,32 @@ This formalization did not use it.
 ### Open directions
 
 - **Statistical consistency.** TREE-QMC has no consistency guarantee; Han's dissertation lists
-  it as open. Under the multispecies coalescent, does the max cut of the normalized quartet graph
+  it as open, and none is known for QMC or wQMC either, which wQFM-TREE counts as provably
+  consistent (Section 10). Under the multispecies coalescent, does the max cut of the normalized quartet graph
   built from the expected quartet frequencies give a split of the species tree, and does the choice
   of normalization (`n0`, `n1`, `n2`) matter? The formalization gives exact definitions of the graph
   and its weights to state the question.
+- **Running time under balance.** Theorem 3's `O(n³ k)` is not tight. A division gives each side
+  one new artificial taxon and leaves every other artificial taxon on its side, so the two
+  subproblems of a division together have two more artificial taxa than their parent, and the
+  `2^d` subproblems at depth `d` fewer than `2^{d+1}`, none more than `d`. With the supplement's
+  counts per gene tree, `O(a² + abh + b² n)` (proof of Theorem 1), the subproblems at depth `d`
+  cost `O(n² + n d 2^d)` per gene tree, and the whole run `O(n² log n · k)`. On paper, not in
+  Lean.
 - **Running time without balance.** Theorem 3 needs perfectly balanced divisions; the most
   unbalanced divisions, into subproblems of `s − 1` and `3` taxa, cost `Ω(n⁴ k)` at the same
   per-subproblem costs (shown in the formalization of TOB-QMC). Han's dissertation proposes an
-  average-case analysis, the expected cost over the divisions.
+  average-case analysis, the expected cost over the divisions. A construction of the graph in
+  `O(a² + bn)` per gene tree would give `O(n³ k)` for every division.
 - **Lower bounds** for building the quartet graph from `k` gene trees (whether `O(n^{3−ε})` would
-  contradict a fine-grained hypothesis), also listed as open in the dissertation. The closest
+  contradict a fine-grained hypothesis), also listed as open in the dissertation; under balance
+  the paper's own counts are already below `n³` (above). The closest
   fine-grained result is that computing the quartet distance of two trees is equivalent to counting
   4-cycles (Dudek, Gawrychowski, STOC 2019, [doi](https://doi.org/10.1145/3313276.3316390)).
 - **The interval of `α`.** The paper searches `[0, 6]` where Snir and Rao allow up to `4|Q|`, and
-  leaves the difference to future work; its effect on which cuts are found is not studied.
+  leaves the difference to future work; its effect on which cuts are found is not studied. Snir and
+  Rao also show that the best ratio is at least 2 (Corollary 2), so the part of the interval below
+  2 cannot contain it.
 - **Normalization for multi-copy gene trees.** For missing taxa weighted TREE-QMC computes the
   importance values per gene tree, and it refines polytomies by edges of support zero. Multi-copy
   trees remain: wQFM-GDL's normalization is approximate, TQMC-pro does not normalize the graph, and
