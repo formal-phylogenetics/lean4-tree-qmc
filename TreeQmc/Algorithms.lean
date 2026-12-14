@@ -23,7 +23,7 @@ Algorithm 2 reads it at leaves (lines 11, 17, 20, 21); Algorithm 2 puts the form
 10-12, "where `y` is the unique leaf labeled `Y`") and the reverse (lines 15-17); its line 23
 repeats line 22 where the matrix is symmetric; Algorithm 3's line 7 reads `G₁[v]`, `c_X[v]` where
 the root `r` is meant. The algorithms here are those that the text of Sections 5.2-5.3 and Lemmas
-4-6 describe, with these misprints read as intended (docs/TreeQmc/REPORT.md, E3-E5 and E8).
+4-6 describe, with these misprints read as intended (docs/TreeQmc/REPORT.md, E3-E5 and E10).
 -/
 
 @[expose] public noncomputable section

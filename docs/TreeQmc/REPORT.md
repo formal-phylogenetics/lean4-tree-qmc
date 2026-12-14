@@ -5,9 +5,11 @@ species tree estimation from gene trees*, Genome Research 33 (2023) 1042-1052,
 [doi:10.1101/gr.277629.122](https://doi.org/10.1101/gr.277629.122), with its Supplemental
 Materials. No TeX source exists: the audit was made against the published PDF, its JATS XML
 (PubMed Central PMC10538498) and the Supplemental Materials (36 pages, from the article's
-supplementary files). Section, result, equation and figure numbers are the paper's; "Supplement"
-refers to the Supplemental Materials, whose lemmas and theorems are numbered separately from the
-main text's (the main text's Lemmas 1 and 2 are the supplement's).
+supplementary files). Section, result, equation and figure numbers are the paper's. The
+Supplemental Materials ("Supplement") number their lemmas, theorems and equations separately from
+the main text: the main text's Lemmas 1 and 2 are the supplement's, and the main text's Eqs. 14 and
+15 (in those lemmas) are not the supplement's Eqs. 14-16 (in Lemma 4). An equation number without
+"Supplement" is the main text's.
 
 Status of the formalization:
 
@@ -18,8 +20,8 @@ Status of the formalization:
   1-3 and Theorems 4-5, the cost of the algorithms (Theorems 1-3, Lemma 3), the divide-and-conquer
   framework of its Section 1, the evaluation criteria, and the worked examples of Figs. 1, 6, S13
   and S14.
-- One result from prior work is used: merge sort's bound on comparisons, which Lemma 3's proof
-  takes for granted ("with a reasonable method"); it is proved from CSLib (Section 2).
+- The result from prior work that a proof uses is merge sort's bound on comparisons, which Lemma
+  3's proof takes for granted ("with a reasonable method"); it is proved from CSLib (Section 2).
 - The formalization is unconditional.
 - `lake build` succeeds; no `sorry` outside the Challenge, no `axiom`; [`scripts/Audit.lean`](../../scripts/Audit.lean) checks
   that every declaration of the library depends only on [`propext`](https://leanprover-community.github.io/mathlib4_docs/Init/Core.html#propext), [`Classical.choice`](https://leanprover-community.github.io/mathlib4_docs/Init/Prelude.html#Classical.choice) and
@@ -37,12 +39,12 @@ Status of the formalization:
 
 | Kind | Findings |
 | --- | --- |
-| Errors (as printed; the intended reading holds) | E2: `p_Z[v.right]` printed 19 in the tables of Figs. S13-S14, 18 on the drawn tree. E3: Algorithm 1 never sets the prefixes at leaves, which Algorithm 2 reads. E4: Algorithm 2 puts the formulas of its two mixed cases under the wrong conditions. E5: Algorithm 2's line 23 repeats line 22. E6: Lemma 4, Eqs. 15-16, attach cases to the wrong conditions and children. |
-| Gaps | E7: Lemma 5's proof splits the pairs `z, w` into three regions without saying why the mixed placements count nothing. |
+| Errors (as printed; the intended reading holds) | E2: `p_Z[v.right]` printed 19 in the tables of Figs. S13-S14, 18 on the drawn tree. E3: Algorithm 1 never sets the prefixes at leaves, which Algorithm 2 reads. E4: Algorithm 2 puts the formulas of its two mixed cases under the wrong conditions. E5: Algorithm 2's line 23 repeats line 22. E6: Lemma 4, Supplement Eqs. 15-16, attach cases to the wrong conditions and children. E9: Lemma 4's proof subtracts a singleton above `v` that lies below `v`. |
+| Gaps | E7: Lemma 5's proof splits the pairs `z, w` into three regions without saying why the mixed placements count nothing. E8: the main text counts the leaves above `v` as `\|D\| − c_D[v]` and does not restate the count for the normalized weights. |
 | Missing hypotheses | E1: the normalization of Eq. 5 needs every species to be a leaf of each gene tree, as later work showed. Section 4 also lists the standing assumptions that the statements make explicit. |
-| Redundant hypotheses | Lemma 4: `v` internal, and, for `R_v` and `L_v`, that the other taxon lies below its child (Section 5). |
-| Use of cited results | The framework of QMC and wQMC is described correctly; Snir and Rao's bound on `α` is quoted loosely, as motivation only (Section 2). |
-| Typos | E8. |
+| Redundant hypotheses | Lemma 4: `v` internal, which its other hypotheses imply, and, for `R_v` and `L_v` with the other taxon artificial, that this taxon lies below its child; Lemma 1: `u` internal (Section 5). |
+| Use of cited results | The framework of QMC is described correctly, though the supplement attributes its rule for the quartets after a split to wQMC; Snir and Rao's bounds on `α` are quoted loosely, as motivation only (Section 2). |
+| Typos | E10. |
 
 ## 2. Results from prior work and how the paper uses them
 
@@ -72,15 +74,23 @@ The cost of Algorithm 4 ([`TreeQmc.alg4Cost`](../../TreeQmc/Defs.lean#L180)) cha
 | Cited result | Where | Verdict |
 | --- | --- | --- |
 | Snir, Rao (2010, 2012), QMC: the quartet graph, the objective `∑ (G − α B)` over a cut, the binary search for `α`, artificial taxa | Methods, "Review of wQMC"; Supplement, Section 1 and Theorem 2 | Correct. Supplement Section 1's four cases are QMC's; [`TreeQmc.supp_quartet_cases`](../../TreeQmc/Framework.lean#L60), [`TreeQmc.supp_discard`](../../TreeQmc/Framework.lean#L123). |
-| Avni, Cohen, Snir (2015), wQMC: weighted quartets in the graph | Methods, "Review of wQMC" | Correct ([`TreeQmc.badEdge`](../../TreeQmc/QuartetGraph.lean#L97), [`TreeQmc.goodEdge`](../../TreeQmc/QuartetGraph.lean#L103)). |
-| Snir, Rao: "`α` is at most `4\|Q\|` ... if the max-cut heuristic always returns the exact maximum cut" | Supplement, after Theorem 2 | Applied loosely but correctly: Snir and Rao show that the best ratio is at most `4\|Q\|` when the graph has no perfect cut (their Observation 5). The paper uses it only to motivate a longer search interval; the step count on that interval ([`TreeQmc.supp_thm2_remark`](../../TreeQmc/Complexity/MaxCut.lean#L277)) does not depend on it. |
+| Avni, Cohen, Snir (2015), wQMC: weighted quartets in the graph | Methods, "Review of wQMC"; Supplement, Section 1 | Correct for the weighted graph ([`TreeQmc.badEdge`](../../TreeQmc/QuartetGraph.lean#L97), [`TreeQmc.goodEdge`](../../TreeQmc/QuartetGraph.lean#L103)). The supplement also cites Avni et al. for the four cases of a quartet after a split and for adding up the weights of the copies of a relabelled quartet; the wQMC paper describes neither (it applies the method "recursively on the resulting subsets"), and both are QMC's (Snir, Rao 2010, Sections 2.2 and 2.5; 2012, Section 2.1.1 and Fig. 5). |
+| Snir, Rao: "`α` is at most `4\|Q\|` ... if the max-cut heuristic always returns the exact maximum cut" | Supplement, after Theorem 2 | Applied loosely but correctly: Snir and Rao show that the best ratio is at most `4\|Q\|` when the graph has no perfect cut (Observation 5), that a nonempty cut returned for `α > 4\|Q\|` is a perfect cut (Observation 6), and that with an exact max cut the search makes `O(log \|Q\|)` calls (Corollary 3). The paper uses them only to motivate a longer search interval; the step count on that interval ([`TreeQmc.supp_thm2_remark`](../../TreeQmc/Complexity/MaxCut.lean#L277)) does not depend on it. |
 | Burer, Monteiro, Zhang (2002); Dunning et al. (2018): the rank-two relaxation heuristic and its parameters `N = 10`, `M = 200` | Supplement, Algorithm 4 and Lemma 3 | Correct; Lemma 3's count is the paper's own ([`TreeQmc.lemma3`](../../TreeQmc/Complexity/MaxCut.lean#L206)). |
 
 Citations that only give context, and are not used in a proof: MQSST is NP-hard (Lafond,
-Scornavacca 2019); the optimal solution of MQSST is statistically consistent (Mirarab et al. 2014);
-ASTRAL-III's running time (Zhang et al. 2018); MaxCut is NP-complete (Karp 1972); lowest common
-ancestors in constant time after linear preprocessing (Gusfield 1997), which the implementation does
-not use.
+Scornavacca 2019); the optimal solution of MQSST is statistically consistent (Mirarab et al. 2014),
+and ASTRAL is exact only within its constrained solution space; proofs of consistency assume
+error-free gene trees (Roch et al. 2018); likelihood on a concatenation of alignments can be
+inconsistent under the multispecies coalescent (Roch, Steel 2015); ASTRAL-III's running time (Zhang
+et al. 2018); wQFM works on `Θ(n⁴)` weighted quartets (Mahbub et al. 2021); MaxCut is NP-complete
+(Karp 1972); lowest common ancestors in constant time after linear preprocessing (Gusfield 1997),
+which the implementation does not use; and Brodal et al. (2013), for the program that extracts the
+quartets of the gene trees in the experiments. The paper's gloss of ASTRAL-III's running time,
+`O((nk)^{1.726} x)` "where ... `x = O(nk)` is the size of the constrained solution space", is
+loose: in ASTRAL-III's bound `O((nk)^{1.726} D)`, `D = O(nk)` is the sum of the degrees of the
+unique nodes of the gene trees, and the size of the constrained space gives the power `1.726`. The
+order is the same.
 
 ## 3. Errors and gaps in the paper
 
@@ -94,7 +104,9 @@ the leaves labelled `Z` have importance values summing to `5/6`, and the three q
 `{1, 2, Y, Z}` share `5/6` of a vote ([`TreeQmc.fig1_missing_not_normalized`](../../TreeQmc/Examples/Figure1.lean#L196)). The paper states its
 vote counts "assuming no missing data" (Eqs. 1-2) and does not repeat the condition here. Han and
 Molloy's weighted TREE-QMC (Syst. Biol. 2025, Appendix A) made this point and recompute the values
-for each gene tree; the code of the study already did so. With every species in each gene tree, the
+for each gene tree, as the code has done since July 2022 (version 1.1.1 in the article's
+Supplemental Code); version 1.0.0, which the study ran (Supplement, Section 2.3.1), shares them
+across the gene trees. With every species in each gene tree, the
 claim holds: [`TreeQmc.main_n2_normalizes`](../../TreeQmc/QuartetGraph.lean#L796).
 
 ### E2. Figs. S13 and S14: `p_Z[v.right]` is 18, not 19
@@ -102,7 +114,7 @@ claim holds: [`TreeQmc.main_n2_normalizes`](../../TreeQmc/QuartetGraph.lean#L796
 Both figures print the table of `v.right` with `p = 33, 13, 19, 19` for `p₀, p_X, p_Y, p_Z`. On the
 drawn tree, the subtrees off the path from the root to `v.right` are `(11, X₆)`, `(X₅, Z)` and
 `v.left`, and `p_Z[v.right] = g_Z(11, X₆) + g_Z(X₅, Z) + g_Z(v.left) = 1 + 0 + 17 = 18`. The value 19
-would need the leaf drawn as `Z₃` above `v` to be a singleton, which the entry `p_Z[v.left] = 6` of
+would need the leaf drawn as `Z₃` above `v` to carry a label other than `X, Y, Z` (a singleton, say), which the entry `p_Z[v.left] = 6` of
 Fig. S14 rules out. Every other entry of the three tables, and `B_v[7, Y] = 32`, `B_v[X, Y] = 18`,
 `B_v[Y, X] = 3`, agree with the tree. The example's conclusions are unaffected.
 Lean: [`TreeQmc.figS13_pZ`](../../TreeQmc/Examples/FigureS13.lean#L214), with the other entries in [`TreeQmc.figS13_right`](../../TreeQmc/Examples/FigureS13.lean#L187), [`TreeQmc.figS14_left`](../../TreeQmc/Examples/FigureS13.lean#L268).
@@ -118,23 +130,23 @@ by [`TreeQmc.algorithm1_prefix`](../../TreeQmc/Algorithms.lean#L193).
 ### E4. Algorithm 2, lines 4-17: the mixed cases under the wrong conditions
 
 Lines 10-12 compute `c_Y[v.right] g_Y[v.above]`, `c_Y[v.right] (p_Y[x] − p_Y[v.left])` "where `y` is
-the unique leaf labeled `Y`", and `f_{Y,0}[v.right]`: the formulas of Section 5.2 (Eqs. 5-7) for `X` a
+the unique leaf labeled `Y`", and `f_{Y,0}[v.right]`: the formulas of Supplement Section 5.2 (Supplement Eqs. 5-7) for `X` a
 singleton and `Y` artificial. They stand under "`X` is an artificial taxa", "else" (`Y` a singleton),
 and lines 15-17 the reverse. The tables `c_Y`, `g_Y`, `p_Y`, `f_{Y,0}` exist only for artificial
 `Y` ("We repeat this preprocessing to compute `f` for all `b` artificial taxa"), so the printed
-branches read tables that do not exist; line 11's "`y` ... `Y`" is the `x ... X` of Eq. 6. The
+branches read tables that do not exist; line 11's "`y` ... `Y`" is the `x ... X` of Supplement Eq. 6. The
 intended algorithm exchanges the two branches: [`TreeQmc.alg2Step`](../../TreeQmc/Algorithms.lean#L66), with Theorem 4 proved for it
 ([`TreeQmc.theorem4`](../../TreeQmc/Algorithms.lean#L269)).
 
 ### E5. Algorithm 2, line 23 repeats line 22
 
 Lines 22 and 23 both read `B[X, Y] ← B[X, Y] + A_v[X, Y] + L_v[X, Y] + R_v[X, Y]`. As printed, the
-loop adds each `B_v[X, Y]` twice to `B[X, Y]` and never adds `B_v[Y, X]`, against Eq. 3, Lemma 5 and
-Theorem 4. The intended line 23 updates the symmetric entry `B[Y, X]`: [`TreeQmc.algorithm2`](../../TreeQmc/Algorithms.lean#L95).
+loop adds each `B_v[X, Y]` twice to `B[X, Y]` and never adds `B_v[Y, X]` to it, against Supplement
+Eq. 3, Lemma 5 and Theorem 4. The intended line 23 updates the symmetric entry `B[Y, X]`: [`TreeQmc.algorithm2`](../../TreeQmc/Algorithms.lean#L95).
 
-### E6. Lemma 4: Eqs. 15-16 attach cases to the wrong conditions
+### E6. Lemma 4: Supplement Eqs. 15-16 attach cases to the wrong conditions
 
-Eq. 15 (`L_v[X, Y]`) gives `f_{X,0}[v.left]` "if only `Y` is artificial" and
+In this item the equations are the supplement's. Eq. 15 (`L_v[X, Y]`) gives `f_{X,0}[v.left]` "if only `Y` is artificial" and
 `c_Y[v.right] (p_Y[x] − p_Y[v.left])` "if only `X` is artificial"; the conditions are exchanged
 (`f_{X,0}` exists for an artificial `X`, `p_Y` for an artificial `Y`). Eq. 16 (`A_v[X, Y]`) gives
 `c_Y[v.left] g_Y[v.above]` and `c_X[v.right] g_X[v.above]` for the two mixed cases, where `Y` lies
@@ -154,20 +166,57 @@ saying why a pair with `z` and `w` in different regions contributes nothing. It 
 `m, n | z, w` needs an edge separating `m, n` from `z, w`, and with `z, w` in different regions no
 edge does. The statement holds; Lean: [`TreeQmc.Bv_eq`](../../TreeQmc/Correctness.lean#L313), from `GeneTree.displays_iff_of_lca`.
 
-### E8. Typos
+### E8. Main text, the multilabeled case: the weight above `v` after normalization
+
+"Note that we also need to compute modified binomial coefficient for the subtree "above" vertex
+`v`, denoted `g₀[v.above]`. This can be computed in a similar fashion by noting that number of
+singletons above `v` is `a − c₀[v]` and that the number of leaves above `v` labeled by each
+artificial taxon `D` is `|D| − c_D[v]`." This holds for the unnormalized weights. The next section,
+"Normalizing quartet weights while computing the bad edges", sets `c_D[v]` to the sum of the
+importance values of the leaves below `v` labelled `D`, says that "all other quantities (`p`, `A`,
+`L`, `R`) are computed from `g₀[u]`", and does not restate the weight above `v`: it is then
+`c_D[r] − c_D[v]` at the root `r` (with every species in the gene tree and `n1` or `n2`,
+`1 − c_D[v]`), not `|D| − c_D[v]`. Lean: [`TreeQmc.cnt_sdiff`](../../TreeQmc/Labels.lean#L267) and [`TreeQmc.c0_sdiff`](../../TreeQmc/Labels.lean#L257) give the weights
+above a vertex as differences from the root, for any importance values.
+
+### E9. Lemma 4's proof: the singleton remark in `A_v`
+
+After the case of two artificial taxa of `A_v[X, Y]` (Supplement Eq. 16), the proof says: "These
+equations are for artificial taxa `X, Y` but we can allow `X` to be a singleton by setting
+`c_X[u] = I(x) = 1` and decreasing `c₀[u]` by `I(x) = 1` when computing `g_{X,Y}[u]`". In `A_v[X, Y]`
+the `u` of `g_{X,Y}[u]` is `v.above`, and the singleton's leaf `x` lies below `v.left`: `c₀[v.above]`
+does not count it, and nothing is to be subtracted. Supplement Eq. 16 and Supplement Eq. 5 use
+`g_Y[v.above]` and `g₀[v.above]` unchanged, and are right. The decrement is that of Lemma 6 and
+Algorithm 3, at the root, below which `x` lies. Lean: [`TreeQmc.lemma4_A`](../../TreeQmc/Correctness.lean#L742).
+
+### E10. Typos
 
 - Supplement, Lemma 2's proof: the sums run over `z, w ∈ L(u)`, `S(u)`, `A(u)` where the root `r` is
   meant.
 - Supplement, Section 5.2: `f_{Y,0}` "can be computed in `O(n)` time a preorder traversal": its
-  recurrence (Eq. 8) needs the children first, a postorder traversal, as Algorithm 1 (line 11) has
-  it.
+  recurrence (Supplement Eq. 8) needs the children first, a postorder traversal, as Algorithm 1
+  (line 11) has it. The same section has `f_{y,0}[leaf]` for `f_{Y,0}[leaf]`, and "multiple
+  multiple".
 - Figs. S13 and S14: two leaves are labelled `Z₃`; the one above `v` is a fourth leaf of `Z`.
 - Supplement, Section 5.3: "for all ways of selecting one two artificial taxa".
 - Fig. S14 caption: "In subfigure b)", with no subfigures; "`A_v[X, Y]` is therefore
   `c_X[v.right] · c_Y[v.right] · g_{X,Y}[v.above] = 6`", for `c_X[v.left]` (`= 3`; `c_X[v.right] = 1`
   gives 2).
 - Algorithm 3, line 7: `G₁[v] − c_X[v]`, with `v` unbound, for `G₁[r] − c_X[r]` (as line 10 has).
-- Lemma 4, Eq. 14: `cx[v.left] · (pX[y] − p x[v.right])`, lower-case `x` for `X`.
+- Lemma 4, Supplement Eq. 14: `cx[v.left] · (pX[y] − p x[v.right])`, lower-case `x` for `X`; Supplement
+  Eq. 15, first case: `c_y[v.right]`, lower-case `y` for `Y`.
+- Lemma 4's proof: "both `X` and `X` are artificial", for `X` and `Y`; "`N ∈ L(v.right): n = Y`", for
+  "`n ∈ L(v.right): N = Y`".
+- Lemma 5's proof: `q(n, m, z, w) = m, n | z, w` in its first and third lines, for `q(m, n, z, w)`.
+- Lemma 6's proof: `c_X[T] · c_Y[T] · g_{X,Y}[T]`, with `T` for the root `r`.
+- Lemma 3's proof: "Algorithm 4 (line 6) identifies the cut", for line 7 (line 6 sorts), and "lines
+  8-18", for lines 9-19. Algorithm 4, line 9: `j ← n + 1` and `θ_{n+1}`, with `n` for `s`.
+- Supplement, the remark after Theorem 2: the search on `[0, 4|Q|]` at fixed precision "would terminate
+  after `log n + log k` steps"; it takes `log₂(40|Q|) ≤ 4 log₂ n + log₂ k + c` steps, which is
+  `O(log n + log k)` ([`TreeQmc.supp_thm2_remark`](../../TreeQmc/Complexity/MaxCut.lean#L277) has the factor 4).
+- Main text, Methods ("Idea"): "for all subtrees on the path from `x` to `y`", for "off the path".
+- Main text, the multilabeled case: the number of ways to select two artificial taxa,
+  `∑_{D≠E∈A(v)} c_D[v] · c_E[v]`, is over unordered pairs, as Eq. 11's `(G₁² − G₂)/2` shows.
 
 ## 4. Missing hypotheses
 
@@ -184,9 +233,10 @@ each species at most once (`t.leaves.Nodup`), and a singleton labels one species
 
 | Result | Hypothesis that is not needed | Lean |
 | --- | --- | --- |
-| Supplement, Lemma 4 | "`v` an internal node" | [`TreeQmc.lemma4_R`](../../TreeQmc/Correctness.lean#L644), [`TreeQmc.lemma4_L`](../../TreeQmc/Correctness.lean#L692), [`TreeQmc.lemma4_A`](../../TreeQmc/Correctness.lean#L742) hold for every vertex |
-| Supplement, Lemma 4, Eq. 14 (`R_v`) | "`Y` ... below `v.right`" (the formulas hold, both sides vanishing, when no leaf below `v.right` is labelled `Y`) | [`TreeQmc.lemma4_R`](../../TreeQmc/Correctness.lean#L644) |
-| Supplement, Lemma 4, Eq. 15 (`L_v`) | "`X` a taxon below `v.left`" | [`TreeQmc.lemma4_L`](../../TreeQmc/Correctness.lean#L692) |
+| Supplement, Lemma 4 | "`v` an internal node": a leaf below `v.left` or `v.right`, which the lemma assumes, makes `v` internal | [`TreeQmc.lemma4_R`](../../TreeQmc/Correctness.lean#L644), [`TreeQmc.lemma4_L`](../../TreeQmc/Correctness.lean#L692), [`TreeQmc.lemma4_A`](../../TreeQmc/Correctness.lean#L742) are stated for every vertex |
+| Supplement, Lemma 4, Eq. 14 (`R_v`), for an artificial `Y` | "`Y` ... below `v.right`": when no leaf below `v.right` is labelled `Y`, `R_v[X, Y]` and the two formulas for an artificial `Y` are `0`. For a singleton `Y` the formulas name the leaf `y` below `v.right`, and the statement keeps it | [`TreeQmc.lemma4_R`](../../TreeQmc/Correctness.lean#L644) |
+| Supplement, Lemma 4, Eq. 15 (`L_v`), for an artificial `X` | "`X` a taxon below `v.left`", in the same way | [`TreeQmc.lemma4_L`](../../TreeQmc/Correctness.lean#L692) |
+| Main text and Supplement, Lemma 1 (main text Eq. 14) | "the subtree rooted at internal vertex `u`": the identity holds for any set of species | [`TreeQmc.lemma1`](../../TreeQmc/Labels.lean#L208), stated for any finite set |
 
 ## 6. How the formalization reads the paper
 
@@ -215,10 +265,10 @@ each species at most once (`t.leaves.Nodup`), and a singleton labels one species
   `I(z)` the product of `1/outdegree` over the path (`RTree.importance`).
 - **The triplet counts.** `f_{Y,0}[u]` and `f_{Y,X}[u]` are defined as the proof of Lemma 4 writes
   them, `∑_{n ∈ L(u) : N = Y} I(n) ∑_{u' ∈ P(u, n)} g_Y[u']` (with `g_{X,Y}`); their recurrences
-  (Eqs. 8-9) are theorems.
+  (Supplement Eqs. 8-9) are theorems.
 - **Algorithms.** Algorithms 1-3 are functional programs on the tree ([`TreeQmc.prefixTable`](../../TreeQmc/Algorithms.lean#L39),
   [`TreeQmc.tripletTable`](../../TreeQmc/Algorithms.lean#L54), [`TreeQmc.algorithm2`](../../TreeQmc/Algorithms.lean#L95), [`TreeQmc.algorithm3`](../../TreeQmc/Algorithms.lean#L104)), with the readings of E3-E5
-  and of Algorithm 3's line 7 (E8).
+  and of Algorithm 3's line 7 (E10).
 - **Running times.** There is no machine model. The costs are the operations that the paper's
   proofs count: table entries of the preprocessing, the triples `(v, X, Y)` that Algorithm 2's loops
   enumerate ([`TreeQmc.alg2Iterations`](../../TreeQmc/Complexity/GraphCost.lean#L48)), the entries of Algorithm 3, and Lemma 3's line-by-line count
@@ -227,16 +277,17 @@ each species at most once (`t.leaves.Nodup`), and a singleton labels one species
   "`O(·)`" is an existential constant, uniform over all inputs. The binary search for `α` takes
   `⌈log₂ 60⌉ = 6` halvings, the paper's "`log₂((6 − 0)/0.1)` steps". Theorem 3 is stated, as its
   proof is, for `n = 2^p + 2` species; its sum charges the `2^p` subproblems of three taxa, where the
-  recursion stops, an overcount that the upper bound allows. The main text's per-case costs
-  `O(a²)`, `O(abn)`, `O(b² n)` leave out the `O(bn)` preprocessing that the supplement adds; both are
-  proved ([`TreeQmc.main_case_costs`](../../TreeQmc/Complexity/GraphCost.lean#L279), [`TreeQmc.theorem1`](../../TreeQmc/Complexity/GraphCost.lean#L225)).
+  recursion stops, an overcount that the upper bound allows. The main text's list of case costs,
+  `O(a²)`, `O(abn)`, `O(b² n)`, leaves out the `O(bn)` preprocessing that the supplement adds (its
+  case 1 counts it, "`O(a² + bn)`"); both are proved ([`TreeQmc.main_case_costs`](../../TreeQmc/Complexity/GraphCost.lean#L279), [`TreeQmc.theorem1`](../../TreeQmc/Complexity/GraphCost.lean#L225)).
 - **`Displays`.** `Phylogenetics.GeneTree.Displays a b c e` holds on repeated taxa (a gene tree
   displays `a, a | c, e` whenever `{a}` is a cluster); every use is on four distinct taxa.
 - **The Challenge** restates the gene trees and the definitions on them in Mathlib's vocabulary
   (`TreeQmc.Model`), and [`TreeQmc/Bridge.lean`](../../TreeQmc/Bridge.lean) proves that they agree with the library's.
 
 Corrections of printed statements: E2 (the value 18), E3, E4, E5 (the algorithms as intended), E6
-(Lemma 4's cases), and the typos of E8 that bear on formulas (Algorithm 3's line 7).
+(Lemma 4's cases), the weights above a vertex (E8), and the typos of E10 that bear on formulas
+(Algorithm 3's line 7).
 
 ## 7. Departures from the paper's proofs
 
@@ -245,7 +296,7 @@ Every proof follows the paper's argument. Where the paper gives no argument (the
 triplet counts beyond `f_{Y,0}`), the proofs supply one along the lines the paper indicates. The
 results that the formal proofs use differ from those that the paper's proofs cite in a few places,
 each recorded with its reason in [`route_differences.tsv`](route_differences.tsv). Most are uses
-that the paper leaves implicit: Lemma 1 and the count `c₀[r] − 2` in Lemma 2, Eq. 3 in Lemma 5,
+that the paper leaves implicit: Lemma 1 and the count `c₀[r] − 2` in Lemma 2, Supplement Eq. 3 in Lemma 5,
 Algorithm 1's tables in Theorem 4, the identities of `g_Y` and `g_{X,Y}` in Lemma 6, and one vote per
 gene tree as what the normalization of Eq. 5 means. The others: Lemma 5 needs `A_v`, `L_v`, `R_v`
 only as the quartet weights that Lemma 4 names, not Lemma 4's formulas for them; the prefixes of
@@ -259,7 +310,7 @@ argument of Eq. 6 with weights, as the paper's "redefining prefix sum" says.
 ## 8. What each result depends on
 
 The audit ([`scripts/Audit.lean`](../../scripts/Audit.lean)) lists, for each claim, the results from prior work that its proof
-uses and its axioms. One claim uses a result from prior work:
+uses and its axioms. The claims that use a result from prior work:
 
 | Result | Lean | Results from prior work used |
 | --- | --- | --- |
@@ -297,24 +348,30 @@ their abstracts, theorems or text.
   [doi](https://doi.org/10.1016/j.ympev.2011.06.021).
 - **wQMC.** E. Avni, R. Cohen, S. Snir, *Weighted quartets phylogenetics*, Syst. Biol. 64 (2015)
   233-242, [doi](https://doi.org/10.1093/sysbio/syu087): each edge takes the weight of its quartet.
-  As published, QMC, wQMC and wQFM add up the weights of the quartets that relabeling maps to one
-  quartet on an artificial taxon (TREE-QMC's `n0`); none of their papers normalizes them.
+  QMC keeps the relabelled quartets in lists, so that the weights of the quartets that relabelling
+  maps to one quartet on an artificial taxon add up (2012, Section 2.1.1), and TREE-QMC's supplement
+  describes wQMC the same way (TREE-QMC's `n0`); the wQMC and wQFM papers do not say how such
+  quartets combine. None of these papers normalizes them.
 - **MQSST.** M. Lafond, C. Scornavacca, *On the weighted quartet consensus problem*, Theor. Comput.
   Sci. 769 (2019) 1-17, [doi](https://doi.org/10.1016/j.tcs.2018.10.005): NP-hard, with a PTAS and
   an implementable 1/2-approximation.
 - **Quartet-based summary methods.** ASTRAL (Mirarab et al., Bioinformatics 2014,
-  [doi](https://doi.org/10.1093/bioinformatics/btu462)) solves MQSST exactly in a constrained space
-  and is statistically consistent under the multispecies coalescent; ASTRAL-II (Mirarab, Warnow,
-  2015, [doi](https://doi.org/10.1093/bioinformatics/btv234)) counts the quartets shared by a
-  tripartition and a gene tree from intersection sizes of clusters, a count through subtree sizes like
-  TREE-QMC's; ASTRAL-III (Zhang et al., 2018, [doi](https://doi.org/10.1186/s12859-018-2129-y));
+  [doi](https://doi.org/10.1093/bioinformatics/btu462)) solves MQSST exactly in a constrained space,
+  is statistically consistent under the multispecies coalescent, and counts the quartets shared by a
+  tripartition and a gene tree from the sizes of intersections of clusters, a count through subtree
+  sizes like TREE-QMC's; ASTRAL-II (Mirarab, Warnow, 2015,
+  [doi](https://doi.org/10.1093/bioinformatics/btv234)) computes those intersections in a postorder
+  traversal; ASTRAL-III (Zhang et al., 2018, [doi](https://doi.org/10.1186/s12859-018-2129-y));
   FASTRAL (Dibaeinia et al., 2021, [doi](https://doi.org/10.1093/bioinformatics/btab093)); wQFM
   (Mahbub et al., 2021, [doi](https://doi.org/10.1093/bioinformatics/btab428)), divide and conquer
   on `Θ(n⁴)` weighted quartets.
-- **Counting quartets without listing them.** Quartet distance algorithms count shared quartets of
-  two trees by dynamic programming over subtrees, down to `O(dn log n)` (Brodal et al., SODA 2013,
-  [doi](https://doi.org/10.1137/1.9781611973105.130)). TREE-QMC cites none of them; its counts of
-  quartets with a given cherry by prefix sums along paths are of the same kind.
+- **Counting quartets without listing them.** Quartet distance algorithms count the quartets that
+  two trees share without listing them, down to `O(dn log n)` for trees of maximal degree `d`, with
+  colourings of the leaves over a hierarchical decomposition of a tree (Brodal et al., SODA 2013,
+  [doi](https://doi.org/10.1137/1.9781611973105.130)). The main text cites none of them; the
+  supplement cites Brodal et al. 2013 only for the program that extracts quartets in the
+  experiments. TREE-QMC's counts of the quartets with a given cherry, by prefix sums along paths,
+  are of the same kind.
 
 ### Concurrent work
 
@@ -331,28 +388,32 @@ quartets and optimizes without listing them; the paper calls it "published durin
   758-777, [doi](https://doi.org/10.1093/sysbio/syaf009). Shows that the importance values derived
   for the complete set of species are not a valid normalization for incomplete gene trees, and
   recomputes them per gene tree in `O(n)` (E1); adds support and length weights to the graph built
-  from gene trees, at an extra factor `b`; handles polytomies exactly through refinement by edges of
-  support zero.
+  from gene trees, at an extra factor `b`; handles polytomies by "refining polytomies and setting the
+  resulting edges to have support zero and length zero".
 - **wQFM-TREE.** A. Rafi et al., Bioinformatics Advances 5 (2025) vbaf053,
   [doi](https://doi.org/10.1093/bioadv/vbaf053). Adopts TREE-QMC's nonuniform importance values
   ("originally proposed and used in the TREE-QMC method") in a Fiduccia-Mattheyses search; claims
-  `O(n³ k log n)` under balance.
+  `O(n³ k log n)` under balance, for binary (or arbitrarily resolved) gene trees.
 - **TOB-QMC.** J. Dai, Y. Han, E. K. Molloy, Genome Research (2026),
   [doi](https://doi.org/10.1101/gr.282203.126). Uses TREE-QMC to build a refinement of the tree of
   blobs of a network; its `O(n³ k)` rests on TREE-QMC's Theorem 3.
 - **Other works.** Hasan et al. (GBE 2025, [doi](https://doi.org/10.1093/gbe/evaf159)) compare
-  quartet weightings fed to wQFM, wQMC and weighted TREE-QMC (empirical). wQFM-GDL (Rafi et al.,
-  preprint, RECOMB-CG 2026) and TQMC-pro (Parsons et al., preprint 2026,
-  [doi](https://doi.org/10.64898/2026.01.20.700722)) extend the approach to multi-copy gene trees;
-  TQMC-pro reports that the efficient normalization does not carry over once duplication quartets
-  are excluded. QRAFT (Rahman et al., preprint 2026,
+  quartet weightings fed to wQFM and wQMC, against ASTRAL, (weighted) TREE-QMC and others
+  (empirical). wQFM-GDL (Rafi et al., RECOMB-CG 2026, Comparative Genomics, LNCS, pp. 139-160,
+  [doi](https://doi.org/10.1007/978-3-032-26891-4_8); extended preprint
+  [doi](https://doi.org/10.1101/2025.04.04.647228)) and TQMC-pro (Parsons et al., preprint 2026,
+  [doi](https://doi.org/10.64898/2026.01.20.700722)) extend the approach to multi-copy gene trees:
+  wQFM-GDL's normalization is "an approximate strategy rather than an exact formulation", and TQMC-pro
+  reports that the efficient normalization does not carry over once duplication quartets are
+  excluded. QRAFT (Rahman et al., preprint 2026,
   [doi](https://doi.org/10.64898/2026.11.05.764586)) avoids artificial taxa altogether and claims
   `O(kn log² n)` under balance.
 - **Corrections.** No erratum to the paper. Apart from E1, no later work reports an error in its
-  counting algorithm or its complexity theorems. Han's dissertation (University of Maryland, 2025)
-  reprints the supplement as its Appendix A with Algorithms 1 and 2 as printed (E3-E5).
-  One later preprint (ECToBlob, Rhodes et al. 2026) calls TREE-QMC statistically consistent; the
-  paper claims no such guarantee ("TREE-QMC has no such guarantee").
+  counting algorithm or its complexity theorems. Han's dissertation (*Accurate and Scalable
+  Phylogeny Estimation via Graph Cuts*, University of Maryland, 2025, hdl:1903/34726) reprints the
+  supplement as its Appendix A, with E2-E6 as printed. A later preprint (ECToBlob, Rhodes et al.
+  2026) calls TREE-QMC statistically consistent; the paper claims no such guarantee ("TREE-QMC has
+  no such guarantee").
 
 ### Formalizations
 
@@ -372,17 +433,25 @@ This formalization did not use it.
   built from the expected quartet frequencies give a split of the species tree, and does the choice
   of normalization (`n0`, `n1`, `n2`) matter? The formalization gives exact definitions of the graph
   and its weights to state the question.
-- **Running time without balance.** Theorem 3 needs perfectly balanced divisions; a division that
-  splits off one taxon at a time costs `Ω(n⁴ k)` at the same per-subproblem costs (shown in the
-  formalization of TOB-QMC). The expected cost under a random division, or a bound in terms of the
-  heights of the divisions, is open (Han's dissertation).
+- **Running time without balance.** Theorem 3 needs perfectly balanced divisions; the most
+  unbalanced divisions, into subproblems of `s − 1` and `3` taxa, cost `Ω(n⁴ k)` at the same
+  per-subproblem costs (shown in the formalization of TOB-QMC). Han's dissertation proposes an
+  average-case analysis, the expected cost over the divisions.
 - **Lower bounds** for building the quartet graph from `k` gene trees (whether `O(n^{3−ε})` would
-  contradict a fine-grained hypothesis), also listed as open in the dissertation.
+  contradict a fine-grained hypothesis), also listed as open in the dissertation. The closest
+  fine-grained result is that computing the quartet distance of two trees is equivalent to counting
+  4-cycles (Dudek, Gawrychowski, STOC 2019, [doi](https://doi.org/10.1145/3313276.3316390)).
 - **The interval of `α`.** The paper searches `[0, 6]` where Snir and Rao allow up to `4|Q|`, and
   leaves the difference to future work; its effect on which cuts are found is not studied.
-- **Normalization beyond binary, single-copy gene trees**: per-gene-tree importance values for
-  missing taxa (weighted TREE-QMC), and multi-copy trees, where the efficient normalization fails
-  once duplication quartets are excluded (TQMC-pro).
+- **Normalization for multi-copy gene trees.** For missing taxa weighted TREE-QMC computes the
+  importance values per gene tree, and it refines polytomies by edges of support zero. Multi-copy
+  trees remain: wQFM-GDL's normalization is approximate, TQMC-pro does not normalize the graph, and
+  weighted TREE-QMC accepts multilabeled trees without evaluating them ("This option is not
+  evaluated").
+- **Supertrees.** The paper's Discussion leaves open whether quartet weight normalization helps when
+  TREE-QMC is used as a general quartet-based supertree method. Its other further work (comparisons
+  with weighted ASTRAL and with other weightings, the random refinement of polytomies, data with
+  several individuals per species, gene duplication or missing taxa) is experimental.
 
 ### Simpler proofs
 
@@ -394,8 +463,6 @@ This formalization did not use it.
   twice the pair weight is `(c₀ + G₁)² − (c₀ + G₂)` with the sums over the labels outside `E`, since
   each singleton adds 1 to the diagonal; the paper's split into three kinds of pairs is not needed.
   On paper.
-- The RF error rate equals the false negative rate because two binary trees on the same taxa have
-  equally many internal edges; the number `n − 3` itself is not needed. Lean: [`TreeQmc.main_rf_fn`](../../TreeQmc/Evaluation.lean#L90).
 
 ### The formalization
 
