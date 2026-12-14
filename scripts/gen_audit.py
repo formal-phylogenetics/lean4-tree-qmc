@@ -2,8 +2,9 @@
 """Generate scripts/Audit.lean from its template, with one `import all` line per module.
 
 The modules are those of this repository (`TreeQmc/` and the Solution in `palomar/`) and of the
-libraries it requires (Phylogenetics and PhyloSpeciesTree), whose proofs the audit must see
-too: the module system hides them from a plain `import`. Each library is where
+libraries it requires (Phylogenetics and PhyloSpeciesTree, and the modules of CSLib that it imports,
+the closure of its merge sort), whose proofs the audit must see too: the module system hides them
+from a plain `import`. Each library is where
 `lake-manifest.json` puts it: `.lake/packages/<name>`, or its `dir` for a path dependency.
 
 
@@ -19,6 +20,8 @@ OWN = 'TreeQmc'
 SOLUTIONS = ['TreeQmc.Solution']
 REQUIRED = {'Phylogenetics': 'Phylogenetics', 'PhyloSpeciesTree': 'PhyloSpeciesTree'}   # Lake package -> module root
 SKIP = set()
+# Of CSLib, only the import closure of these modules (the rest of CSLib is not imported).
+PARTIAL = {'cslib': ['Cslib.Algorithms.Lean.MergeSort.MergeSort']}
 
 
 def package_dir(name):
@@ -34,10 +37,31 @@ def modules(base, root):
     return ([root] if (base / f'{root}.lean').is_file() else []) + mods
 
 
+def closure(package, roots):
+    """The modules of `package` that `roots` import, transitively, with the roots."""
+    base = package_dir(package)
+    seen, stack = [], list(roots)
+    while stack:
+        m = stack.pop()
+        if m in seen:
+            continue
+        path = base / (m.replace('.', '/') + '.lean')
+        if not path.is_file():
+            continue
+        seen.append(m)
+        for line in path.read_text().splitlines():
+            words = line.split()
+            if 'import' in words:
+                stack.append(words[-1])
+    return sorted(seen)
+
+
 def main():
     mods = modules(ROOT, OWN) + SOLUTIONS
     for package, root in REQUIRED.items():
         mods += [m for m in modules(package_dir(package), root) if m not in SKIP]
+    for package, roots in PARTIAL.items():
+        mods += closure(package, roots)
     text = TEMPLATE.replace('-- IMPORTS --', '\n'.join(f'import all {m}' for m in mods))
     path = ROOT / 'scripts' / 'Audit.lean'
     if '--check' in sys.argv[1:]:

@@ -11,3 +11,8 @@ A source that another repository of the collection already formalizes (lean4-phy
 hub's library, or the repository of a paper) is not formalized again: its statement here is
 proved from that repository's theorem (lean4-phylogenetics, docs/CONVENTIONS.md, Sections 4
 and 6).
+
+## Sources
+
+- `MergeSort/`: merge sort sorts `s` numbers with at most `s ⌈log₂ s⌉` comparisons, which the proof of
+  Lemma 3 charges for sorting the angles; proved from CSLib.

@@ -1,6 +1,7 @@
 module
 
 public import TreeQmc.Defs
+public import TreeQmc.External.MergeSort.Comparisons
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 public import Mathlib.Data.Set.Card
 
@@ -182,6 +183,15 @@ theorem cutWeight_insert {W : Fin s → Fin s → ℝ} (hW : ∀ i j, W i j = W 
   rw [erase_insert hi, compl_insert] at h
   rw [h]
   ring
+
+/-- `supp:lem3`, the proof: "sorting the elements of `θ`, which if can done with a reasonable method
+takes `O(s log s)` time". The charge `mergeSortBound s` of line 6 bounds the comparisons of merge sort
+on the `s` angles, which returns them sorted (`External.MergeSort.sort_spec`). -/
+theorem sort_cost_le_mergeSortBound (θ : List ℝ) :
+    List.Pairwise (· ≤ ·) (Cslib.Algorithms.Lean.TimeM.mergeSort θ).ret ∧
+      (Cslib.Algorithms.Lean.TimeM.mergeSort θ).ret.Perm θ ∧
+      (Cslib.Algorithms.Lean.TimeM.mergeSort θ).time ≤ mergeSortBound θ.length :=
+  External.MergeSort.sort_spec θ
 
 /-- **Lemma 3** (`supp:lem3`): "The time complexity of computing an approximate max-cut with
 Algorithm 4 is `O(s²)`", with `N = 10` and `M = 200` as in the implementation. -/

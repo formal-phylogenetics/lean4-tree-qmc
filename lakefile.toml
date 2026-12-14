@@ -21,6 +21,13 @@ name = "PhyloSpeciesTree"
 git = "https://github.com/formal-phylogenetics/lean4-phylo-species-tree"
 rev = "c32a1e4224166fe645dc0f034291169ad5df224b"
 
+# Merge sort with its count of comparisons, by which the cost of Algorithm 4 charges the sorting
+# of the angles (Lemma 3).
+[[require]]
+name = "cslib"
+git = "https://github.com/leanprover/cslib"
+rev = "5d861be63267a0680e6123f6a0e90a56b4c9fc22"
+
 [[require]]
 name = "mathlib"
 scope = "leanprover-community"
