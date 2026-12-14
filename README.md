@@ -19,9 +19,9 @@ normalization (Eqs. 1-5), the agreement of the graph built from gene trees with 
 counting identities of the singly labeled and multilabeled cases (Eqs. 6-13, Lemmas 1-2), the
 supplement's Lemmas 4-6 and Theorems 4-5 on Algorithms 1-3, the running times (Theorems 1-3,
 Lemma 3), the divide-and-conquer framework, and the worked examples of Figs. 1, 6, S13 and S14.
-Nothing is assumed. Several algorithms and formulas of the supplement are misprinted, each with one
-sensible reading, which is the one formalized; the normalization holds only when every species is
-in each gene tree, as later work observed. The paper belongs to the hub
+The formalization is unconditional. Several algorithms and formulas of the supplement are
+misprinted, each with one sensible reading, which is the one formalized; the normalization holds
+only when every species is in each gene tree, as later work observed. The paper belongs to the hub
 [lean4-phylo-species-tree](https://github.com/formal-phylogenetics/lean4-phylo-species-tree), in the
 collection rooted at [lean4-phylogenetics](https://github.com/formal-phylogenetics/lean4-phylogenetics).
 
@@ -48,18 +48,18 @@ The theorems marked ✓ are compared with their statements in the Challenge
 
 | Paper | Lean | Statement |
 | --- | --- | --- |
-| Lemma 1 ✓ | `TreeQmc.lemma1` | The total weight `I(z) I(w)` of the pairs of species with distinct labels is the modified binomial coefficient `g₀ = C(c₀, 2) + c₀ G₁ + (G₁² − G₂)/2`. |
-| The graph from gene trees ✓ | `TreeQmc.badEdge_quartetWeight`, `TreeQmc.goodEdge_quartetWeight` | Summed over the gene trees, TREE-QMC's `B[X, Y]` and `G[X, Y]` are the bad and good edges of wQMC's quartet graph for the weights of Eq. 3. |
-| Normalization ✓ | `TreeQmc.quartetWeight_treesOn`, `TreeQmc.main_one_vote` | With the importance values of each label summing to 1, each gene tree casts one vote on each set of four labels, split over the three quartet trees. |
-| Eq. 5 ✓ | `TreeQmc.RTree.sum_importance`, `TreeQmc.main_n2_normalizes` | The nonuniform importance values sum to 1 over each artificial taxon, and so normalize the weights. |
-| Eqs. 6-10 ✓ | `TreeQmc.equation6`, `TreeQmc.main_bad_sum` | For a singly labeled gene tree, `B[X, Y] = ∑ C(\|t_i\|, 2)` over the subtrees off the path between `x` and `y`, and, rooted anywhere, `C(n − c[lca], 2) + (p[x] − p[lca.left]) + (p[y] − p[lca.right])`. |
-| Eq. 12, Lemma 2 | `TreeQmc.equation12`, `TreeQmc.lemma2` | The same with the modified binomial coefficients for two singletons of a multilabeled gene tree, and `G + B` from the values at the root. |
-| Lemmas 4-6 | `TreeQmc.lemma4_R`, `TreeQmc.lemma4_L`, `TreeQmc.lemma4_A`, `TreeQmc.lemma5`, `TreeQmc.lemma6` | The quartets with `X, Y` siblings counted at the lowest common ancestor, in the four cases of singletons and artificial taxa. |
-| Theorems 4, 5 ✓ | `TreeQmc.theorem4`, `TreeQmc.theorem5` | Algorithm 2 computes `B[X, Y]` and Algorithm 3 computes `G[X, Y]`. |
-| Theorem 1 ✓ | `TreeQmc.theorem1` | Algorithms 1-3 take `O(s² n)` operations per gene tree. |
-| Lemma 3, Theorem 2 ✓ | `TreeQmc.lemma3`, `TreeQmc.theorem2` | Seeking the cut takes `O(s²)` operations. |
-| Theorem 3 ✓ | `TreeQmc.theorem3` | On `n = 2^p + 2` species with a perfectly balanced division, TREE-QMC takes `O(n³ k)` operations. |
-| Fig. 6 ✓ | `TreeQmc.fig6_bad` | `B[0, 17] = 16` on the tree of the figure. |
+| Lemma 1 ✓ | [`TreeQmc.lemma1`](TreeQmc/Labels.lean#L208) | The total weight `I(z) I(w)` of the pairs of species with distinct labels is the modified binomial coefficient `g₀ = C(c₀, 2) + c₀ G₁ + (G₁² − G₂)/2`. |
+| The graph from gene trees ✓ | [`TreeQmc.badEdge_quartetWeight`](TreeQmc/QuartetGraph.lean#L550), [`TreeQmc.goodEdge_quartetWeight`](TreeQmc/QuartetGraph.lean#L569) | Summed over the gene trees, TREE-QMC's `B[X, Y]` and `G[X, Y]` are the bad and good edges of wQMC's quartet graph for the weights of Eq. 3. |
+| Normalization ✓ | [`TreeQmc.quartetWeight_treesOn`](TreeQmc/QuartetGraph.lean#L742), [`TreeQmc.main_one_vote`](TreeQmc/QuartetGraph.lean#L731) | With the importance values of each label summing to 1, each gene tree casts one vote on each set of four labels, split over the three quartet trees. |
+| Eq. 5 ✓ | [`TreeQmc.RTree.sum_importance`](TreeQmc/Importance.lean#L79), [`TreeQmc.main_n2_normalizes`](TreeQmc/QuartetGraph.lean#L796) | The nonuniform importance values sum to 1 over each artificial taxon, and so normalize the weights. |
+| Eqs. 6-10 ✓ | [`TreeQmc.equation6`](TreeQmc/SinglyLabeled.lean#L665), [`TreeQmc.main_bad_sum`](TreeQmc/SinglyLabeled.lean#L532) | For a singly labeled gene tree, `B[X, Y] = ∑ C(\|t_i\|, 2)` over the subtrees off the path between `x` and `y`, and, rooted anywhere, `C(n − c[lca], 2) + (p[x] − p[lca.left]) + (p[y] − p[lca.right])`. |
+| Eq. 12, Lemma 2 | [`TreeQmc.equation12`](TreeQmc/Case1.lean#L43), [`TreeQmc.lemma2`](TreeQmc/Case1.lean#L65) | The same with the modified binomial coefficients for two singletons of a multilabeled gene tree, and `G + B` from the values at the root. |
+| Lemmas 4-6 | [`TreeQmc.lemma4_R`](TreeQmc/Correctness.lean#L644), [`TreeQmc.lemma4_L`](TreeQmc/Correctness.lean#L692), [`TreeQmc.lemma4_A`](TreeQmc/Correctness.lean#L742), [`TreeQmc.lemma5`](TreeQmc/Correctness.lean#L774), [`TreeQmc.lemma6`](TreeQmc/Correctness.lean#L897) | The quartets with `X, Y` siblings counted at the lowest common ancestor, in the four cases of singletons and artificial taxa. |
+| Theorems 4, 5 ✓ | [`TreeQmc.theorem4`](TreeQmc/Algorithms.lean#L269), [`TreeQmc.theorem5`](TreeQmc/Algorithms.lean#L316) | Algorithm 2 computes `B[X, Y]` and Algorithm 3 computes `G[X, Y]`. |
+| Theorem 1 ✓ | [`TreeQmc.theorem1`](TreeQmc/Complexity/GraphCost.lean#L225) | Algorithms 1-3 take `O(s² n)` operations per gene tree. |
+| Lemma 3, Theorem 2 ✓ | [`TreeQmc.lemma3`](TreeQmc/Complexity/MaxCut.lean#L206), [`TreeQmc.theorem2`](TreeQmc/Complexity/MaxCut.lean#L262) | Seeking the cut takes `O(s²)` operations. |
+| Theorem 3 ✓ | [`TreeQmc.theorem3`](TreeQmc/Complexity/Overall.lean#L99) | On `n = 2^p + 2` species with a perfectly balanced division, TREE-QMC takes `O(n³ k)` operations. |
+| Fig. 6 ✓ | [`TreeQmc.fig6_bad`](TreeQmc/Examples/Figure6.lean#L52) | `B[0, 17] = 16` on the tree of the figure. |
 
 ## What the audit found
 
@@ -80,8 +80,8 @@ and the paper's place in the literature. Every formal proof follows the paper's 
 - `lake build` succeeds with no `sorry` outside the Challenge's statements, no `axiom` and no
   `native_decide`.
 - [`scripts/Audit.lean`](scripts/Audit.lean) checks that every declaration of the library, with what
-  it uses in the libraries it requires, depends only on `propext`, `Classical.choice` and
-  `Quot.sound`, and lists the results from prior work that each result uses.
+  it uses in the libraries it requires, depends only on [`propext`](https://leanprover-community.github.io/mathlib4_docs/Init/Core.html#propext), [`Classical.choice`](https://leanprover-community.github.io/mathlib4_docs/Init/Prelude.html#Classical.choice) and
+  [`Quot.sound`](https://leanprover-community.github.io/mathlib4_docs/Init/Prelude.html#Quot.sound), and lists the results from prior work that each result uses.
 - [`scripts/route_check.py`](scripts/route_check.py) checks that each proof uses the results that the
   paper's proof cites ([`docs/TreeQmc/paper_routes.tsv`](docs/TreeQmc/paper_routes.tsv), written from
   the text, since the paper has no TeX source), with the differences recorded in
