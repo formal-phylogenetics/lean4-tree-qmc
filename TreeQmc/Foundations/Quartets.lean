@@ -66,12 +66,12 @@ theorem mem_leaves_of_displays {a b c e : X} (h : t.Displays a b c e) :
 /-! ### Vertices and clusters -/
 
 /-- Every gene tree has a taxon. -/
-theorem fdn_leafSet_nonempty (s : GeneTree X) : s.leafSet.Nonempty := by
+theorem nonempty_leafSet (s : GeneTree X) : s.leafSet.Nonempty := by
   obtain ⟨x, hx⟩ := List.exists_mem_of_ne_nil _ s.leaves_ne_nil
   exact ⟨x, mem_leafSet.2 hx⟩
 
 /-- The clusters of a gene tree are the sets of the taxa below its vertices. -/
-theorem fdn_mem_clusters_iff {C : Finset X} :
+theorem mem_clusters_iff_leafSetAt {C : Finset X} :
     C ∈ t.clusters ↔ ∃ c, t.leafSetAt c = C ∧ C.Nonempty := by
   induction t generalizing C with
   | leaf x =>
@@ -88,30 +88,30 @@ theorem fdn_mem_clusters_iff {C : Finset X} :
     constructor
     · rintro (rfl | ⟨c, rfl, hne⟩ | ⟨c, rfl, hne⟩)
       · exact ⟨[], by rw [leafSetAt_nil, leafSet_node],
-          (fdn_leafSet_nonempty l).mono Finset.subset_union_left⟩
-      · exact ⟨false :: c, fdn_leafSetAt_node_false l r c, hne⟩
-      · exact ⟨true :: c, fdn_leafSetAt_node_true l r c, hne⟩
+          (nonempty_leafSet l).mono Finset.subset_union_left⟩
+      · exact ⟨false :: c, leafSetAt_node_false l r c, hne⟩
+      · exact ⟨true :: c, leafSetAt_node_true l r c, hne⟩
     · rintro ⟨c, rfl, hne⟩
       rcases c with _ | ⟨_ | _, c⟩
       · exact Or.inl (by rw [leafSetAt_nil, leafSet_node])
-      · exact Or.inr (Or.inl ⟨c, (fdn_leafSetAt_node_false l r c).symm, hne⟩)
-      · exact Or.inr (Or.inr ⟨c, (fdn_leafSetAt_node_true l r c).symm, hne⟩)
+      · exact Or.inr (Or.inl ⟨c, (leafSetAt_node_false l r c).symm, hne⟩)
+      · exact Or.inr (Or.inr ⟨c, (leafSetAt_node_true l r c).symm, hne⟩)
 
 /-- Two clusters of a gene tree with distinct leaf labels are nested or disjoint. -/
-theorem fdn_clusters_laminar (ht : t.leaves.Nodup) {C D : Finset X} (hC : C ∈ t.clusters)
+theorem clusters_laminar (ht : t.leaves.Nodup) {C D : Finset X} (hC : C ∈ t.clusters)
     (hD : D ∈ t.clusters) : C ⊆ D ∨ D ⊆ C ∨ Disjoint C D := by
-  obtain ⟨c, rfl, -⟩ := fdn_mem_clusters_iff.1 hC
-  obtain ⟨d, rfl, -⟩ := fdn_mem_clusters_iff.1 hD
+  obtain ⟨c, rfl, -⟩ := mem_clusters_iff_leafSetAt.1 hC
+  obtain ⟨d, rfl, -⟩ := mem_clusters_iff_leafSetAt.1 hD
   by_cases h : Disjoint (t.leafSetAt c) (t.leafSetAt d)
   · exact Or.inr (Or.inr h)
   obtain ⟨x, hxc, hxd⟩ := Finset.not_disjoint_iff.1 h
   rcases List.prefix_or_prefix_of_prefix ((mem_leafSetAt_iff ht).1 hxc).2
       ((mem_leafSetAt_iff ht).1 hxd).2 with h' | h'
-  · exact Or.inr (Or.inl (fdn_leafSetAt_subset_of_prefix t h'))
-  · exact Or.inl (fdn_leafSetAt_subset_of_prefix t h')
+  · exact Or.inr (Or.inl (leafSetAt_subset_of_prefix t h'))
+  · exact Or.inl (leafSetAt_subset_of_prefix t h')
 
 /-- No taxon is below both a vertex under `p ++ [b]` and a vertex under `p ++ [!b]`. -/
-theorem fdn_not_mem_both (ht : t.leaves.Nodup) {p w₁ w₂ : List Bool} {b : Bool} {x : X}
+theorem not_mem_leafSetAt_both_children (ht : t.leaves.Nodup) {p w₁ w₂ : List Bool} {b : Bool} {x : X}
     (h₁ : p ++ [b] <+: w₁) (h₂ : p ++ [!b] <+: w₂) (hx₁ : x ∈ t.leafSetAt w₁)
     (hx₂ : x ∈ t.leafSetAt w₂) : False := by
   have e₁ := h₁.trans ((mem_leafSetAt_iff ht).1 hx₁).2
@@ -122,7 +122,7 @@ theorem fdn_not_mem_both (ht : t.leaves.Nodup) {p w₁ w₂ : List Bool} {b : Bo
 omit [DecidableEq X] in
 /-- The roots of the subtrees adjacent to the path from `a` down to `M`: the vertices
 `p ++ [!y]` for the vertices `p` of the path at or below `a` other than `M`, `y` the next turn. -/
-theorem fdn_mem_offPath {a M u : List Bool} :
+theorem mem_offPath {a M u : List Bool} :
     u ∈ offPath a M ↔ ∃ p y q, M = p ++ y :: q ∧ a.length ≤ p.length ∧ u = p ++ [!y] := by
   unfold offPath
   simp only [Finset.mem_image, Finset.mem_filter, Finset.mem_range]
@@ -137,17 +137,17 @@ theorem fdn_mem_offPath {a M u : List Bool} :
 
 /-- A vertex `c` under `a`, with leaves below it but not the leaf `m` below `a`, is under the root
 of one of the subtrees adjacent to the path from `a` down to `m`. -/
-theorem fdn_exists_offPath_prefix (ht : t.leaves.Nodup) {a c : List Bool} {m : X}
+theorem exists_mem_offPath_prefix (ht : t.leaves.Nodup) {a c : List Bool} {m : X}
     (hm : m ∈ t.leafSetAt a) (hac : a <+: c) (hc : (t.leafSetAt c).Nonempty)
     (hmc : m ∉ t.leafSetAt c) : ∃ u ∈ offPath a (t.addrOf m), u <+: c := by
   obtain ⟨hmt, ham⟩ := (mem_leafSetAt_iff ht).1 hm
   obtain ⟨x, hx⟩ := hc
   obtain ⟨p, hp⟩ : ∃ p, p = commonPrefix c (t.addrOf m) := ⟨_, rfl⟩
-  have hpc : p <+: c := hp ▸ fdn_commonPrefix_prefix_left c (t.addrOf m)
-  have hpM : p <+: t.addrOf m := hp ▸ fdn_commonPrefix_prefix_right c (t.addrOf m)
+  have hpc : p <+: c := hp ▸ commonPrefix_prefix_left c (t.addrOf m)
+  have hpM : p <+: t.addrOf m := hp ▸ commonPrefix_prefix_right c (t.addrOf m)
   have hmax : ∀ q, q <+: c → q <+: t.addrOf m → q.length ≤ p.length := fun q h₁ h₂ =>
-    (hp ▸ fdn_prefix_commonPrefix h₁ h₂).length_le
-  have hap : a <+: p := hp ▸ fdn_prefix_commonPrefix hac ham
+    (hp ▸ prefix_commonPrefix h₁ h₂).length_le
+  have hap : a <+: p := hp ▸ prefix_commonPrefix hac ham
   obtain ⟨r, hr⟩ := hpc
   obtain ⟨r', hr'⟩ := hpM
   cases r with
@@ -159,7 +159,7 @@ theorem fdn_exists_offPath_prefix (ht : t.leaves.Nodup) {a c : List Bool} {m : X
     cases r' with
     | nil =>
       rw [List.append_nil] at hr'
-      obtain ⟨s, hs, -⟩ := fdn_mem_leafSetAt.1 hx
+      obtain ⟨s, hs, -⟩ := mem_leafSetAt.1 hx
       rw [← hr, subtreeAt_append, hr', subtreeAt_addrOf hmt] at hs
       simp [subtreeAt] at hs
     | cons y' r' =>
@@ -168,12 +168,12 @@ theorem fdn_exists_offPath_prefix (ht : t.leaves.Nodup) {a c : List Bool} {m : X
         have := hmax (p ++ [y]) ⟨r, by rw [← hr]; simp⟩ ⟨r', by rw [← hr']; simp⟩
         simp at this
       have hy : y = !y' := by cases y <;> cases y' <;> simp_all
-      refine ⟨p ++ [!y'], fdn_mem_offPath.2 ⟨p, y', r', hr'.symm, hap.length_le, rfl⟩, ?_⟩
+      refine ⟨p ++ [!y'], mem_offPath.2 ⟨p, y', r', hr'.symm, hap.length_le, rfl⟩, ?_⟩
       rw [← hy, ← hr]
       exact ⟨r, by simp⟩
 
 /-- Some cluster has exactly two of the taxa of a set of at least three taxa of the tree. -/
-theorem fdn_exists_cluster_card_inter_eq_two {S : Finset X} (hS : S ⊆ t.leafSet)
+theorem exists_mem_clusters_card_inter_eq_two {S : Finset X} (hS : S ⊆ t.leafSet)
     (h3 : 3 ≤ S.card) : ∃ C ∈ t.clusters, (C ∩ S).card = 2 := by
   induction t generalizing S with
   | leaf x =>
@@ -210,7 +210,7 @@ theorem fdn_exists_cluster_card_inter_eq_two {S : Finset X} (hS : S ⊆ t.leafSe
     omega
 
 /-- A set with exactly two of four distinct taxa `a, b, c, e` splits them into two pairs. -/
-theorem fdn_split_of_card_inter_eq_two {C : Finset X} {a b c e : X} (hab : a ≠ b) (hac : a ≠ c)
+theorem split_of_card_inter_eq_two {C : Finset X} {a b c e : X} (hab : a ≠ b) (hac : a ≠ c)
     (hae : a ≠ e) (hbc : b ≠ c) (hbe : b ≠ e) (hce : c ≠ e) (h : (C ∩ {a, b, c, e}).card = 2) :
     ((a ∈ C ∧ b ∈ C ∧ c ∉ C ∧ e ∉ C) ∨ (c ∈ C ∧ e ∈ C ∧ a ∉ C ∧ b ∉ C)) ∨
       ((a ∈ C ∧ c ∈ C ∧ b ∉ C ∧ e ∉ C) ∨ (b ∈ C ∧ e ∈ C ∧ a ∉ C ∧ c ∉ C)) ∨
@@ -227,7 +227,7 @@ theorem fdn_split_of_card_inter_eq_two {C : Finset X} {a b c e : X} (hab : a ≠
 omit [DecidableEq X] in
 /-- Two clusters, nested or disjoint, cannot both have a common taxon and each a taxon that the
 other lacks. -/
-theorem fdn_false_of_laminar {C D : Finset X} (hCD : C ⊆ D ∨ D ⊆ C ∨ Disjoint C D) {x y z : X}
+theorem false_of_laminar {C D : Finset X} (hCD : C ⊆ D ∨ D ⊆ C ∨ Disjoint C D) {x y z : X}
     (hxC : x ∈ C) (hxD : x ∈ D) (hyC : y ∈ C) (hyD : y ∉ D) (hzD : z ∈ D) (hzC : z ∉ C) :
     False := by
   rcases hCD with h | h | h
@@ -253,13 +253,13 @@ theorem displays_trichotomy (ht : t.leaves.Nodup) {a b c e : X} (ha : a ∈ t.le
   simp only [geneTreeDisplays, decide_eq_true_eq] at D1 D2 D3
   rw [D1, D2, D3]
   have lam : ∀ {C D : Finset X}, C ∈ t.clusters → D ∈ t.clusters →
-      C ⊆ D ∨ D ⊆ C ∨ Disjoint C D := fun hC hD => fdn_clusters_laminar ht hC hD
+      C ⊆ D ∨ D ⊆ C ∨ Disjoint C D := fun hC hD => clusters_laminar ht hC hD
   refine ⟨?_, ?_, ?_, ?_⟩
   · have hS : ({a, b, c, e} : Finset X) ⊆ t.leafSet := by
       simp only [Finset.insert_subset_iff, Finset.singleton_subset_iff, mem_leafSet]
       exact ⟨ha, hb, hc, he⟩
-    obtain ⟨C, hC, hC2⟩ := fdn_exists_cluster_card_inter_eq_two hS (by rw [h4]; omega)
-    have hgoal := fdn_split_of_card_inter_eq_two hab hac hae hbc hbe hce hC2
+    obtain ⟨C, hC, hC2⟩ := exists_mem_clusters_card_inter_eq_two hS (by rw [h4]; omega)
+    have hgoal := split_of_card_inter_eq_two hab hac hae hbc hbe hce hC2
     rcases hgoal with (h | h) | (h | h) | (h | h)
     · exact Or.inl ⟨C, hC, Or.inl h⟩
     · exact Or.inl ⟨C, hC, Or.inr h⟩
@@ -269,22 +269,22 @@ theorem displays_trichotomy (ht : t.leaves.Nodup) {a b c e : X} (ha : a ∈ t.le
     · exact Or.inr (Or.inr ⟨C, hC, Or.inr h⟩)
   · rintro ⟨⟨C, hC, ⟨h1, h2, h3, h4⟩ | ⟨h1, h2, h3, h4⟩⟩,
       ⟨D, hD, ⟨k1, k2, k3, k4⟩ | ⟨k1, k2, k3, k4⟩⟩⟩
-    · exact fdn_false_of_laminar (lam hC hD) h1 k1 h2 k3 k2 h3
-    · exact fdn_false_of_laminar (lam hC hD) h2 k1 h1 k3 k2 h4
-    · exact fdn_false_of_laminar (lam hC hD) h1 k2 h2 k4 k1 h3
-    · exact fdn_false_of_laminar (lam hC hD) h2 k2 h1 k4 k1 h4
+    · exact false_of_laminar (lam hC hD) h1 k1 h2 k3 k2 h3
+    · exact false_of_laminar (lam hC hD) h2 k1 h1 k3 k2 h4
+    · exact false_of_laminar (lam hC hD) h1 k2 h2 k4 k1 h3
+    · exact false_of_laminar (lam hC hD) h2 k2 h1 k4 k1 h4
   · rintro ⟨⟨C, hC, ⟨h1, h2, h3, h4⟩ | ⟨h1, h2, h3, h4⟩⟩,
       ⟨D, hD, ⟨k1, k2, k3, k4⟩ | ⟨k1, k2, k3, k4⟩⟩⟩
-    · exact fdn_false_of_laminar (lam hC hD) h1 k1 h2 k3 k2 h4
-    · exact fdn_false_of_laminar (lam hC hD) h2 k1 h1 k3 k2 h3
-    · exact fdn_false_of_laminar (lam hC hD) h2 k2 h1 k4 k1 h3
-    · exact fdn_false_of_laminar (lam hC hD) h1 k2 h2 k4 k1 h4
+    · exact false_of_laminar (lam hC hD) h1 k1 h2 k3 k2 h4
+    · exact false_of_laminar (lam hC hD) h2 k1 h1 k3 k2 h3
+    · exact false_of_laminar (lam hC hD) h2 k2 h1 k4 k1 h3
+    · exact false_of_laminar (lam hC hD) h1 k2 h2 k4 k1 h4
   · rintro ⟨⟨C, hC, ⟨h1, h2, h3, h4⟩ | ⟨h1, h2, h3, h4⟩⟩,
       ⟨D, hD, ⟨k1, k2, k3, k4⟩ | ⟨k1, k2, k3, k4⟩⟩⟩
-    · exact fdn_false_of_laminar (lam hC hD) h1 k1 h2 k4 k2 h4
-    · exact fdn_false_of_laminar (lam hC hD) h2 k2 h1 k3 k1 h3
-    · exact fdn_false_of_laminar (lam hC hD) h2 k2 h1 k3 k1 h3
-    · exact fdn_false_of_laminar (lam hC hD) h1 k1 h2 k4 k2 h4
+    · exact false_of_laminar (lam hC hD) h1 k1 h2 k4 k2 h4
+    · exact false_of_laminar (lam hC hD) h2 k2 h1 k3 k1 h3
+    · exact false_of_laminar (lam hC hD) h2 k2 h1 k3 k1 h3
+    · exact false_of_laminar (lam hC hD) h1 k1 h2 k4 k2 h4
 
 /-! ### The quartets with a given lowest common ancestor of a cherry -/
 
@@ -294,10 +294,10 @@ theorem leafSetAt_offPath_subset (ht : t.leaves.Nodup) {a : List Bool} {m : X}
     (hm : m ∈ t.leafSetAt a) {u : List Bool} (hu : u ∈ offPath a (t.addrOf m)) :
     t.leafSetAt u ⊆ t.leafSetAt a ∧ m ∉ t.leafSetAt u := by
   obtain ⟨-, ham⟩ := (mem_leafSetAt_iff ht).1 hm
-  obtain ⟨p, y, q, hM, hap, rfl⟩ := fdn_mem_offPath.1 hu
+  obtain ⟨p, y, q, hM, hap, rfl⟩ := mem_offPath.1 hu
   rw [hM] at ham
   have hap' : a <+: p := List.prefix_of_prefix_length_le ham (List.prefix_append p (y :: q)) hap
-  refine ⟨fdn_leafSetAt_subset_of_prefix t (hap'.trans (List.prefix_append p [!y])), fun hmu => ?_⟩
+  refine ⟨leafSetAt_subset_of_prefix t (hap'.trans (List.prefix_append p [!y])), fun hmu => ?_⟩
   have := ((mem_leafSetAt_iff ht).1 hmu).2
   rw [hM] at this
   simp at this
@@ -306,14 +306,14 @@ theorem disjoint_leafSetAt_offPath (ht : t.leaves.Nodup) {a : List Bool} {m : X}
     {u u' : List Bool} (hu : u ∈ offPath a (t.addrOf m))
     (hu' : u' ∈ offPath a (t.addrOf m)) (huu' : u ≠ u') :
     Disjoint (t.leafSetAt u) (t.leafSetAt u') := by
-  obtain ⟨p, y, q, hM, -, rfl⟩ := fdn_mem_offPath.1 hu
-  obtain ⟨p', y', q', hM', -, rfl⟩ := fdn_mem_offPath.1 hu'
+  obtain ⟨p, y, q, hM, -, rfl⟩ := mem_offPath.1 hu
+  obtain ⟨p', y', q', hM', -, rfl⟩ := mem_offPath.1 hu'
   rw [Finset.disjoint_left]
   intro x hx hx'
   rcases lt_trichotomy p.length p'.length with hlt | heq | hgt
   · have h1 : p ++ [y] <+: p' := List.prefix_of_prefix_length_le
       (⟨q, by rw [hM]; simp⟩ : p ++ [y] <+: t.addrOf m) ⟨y' :: q', hM'.symm⟩ (by simp; omega)
-    exact fdn_not_mem_both ht (b := !y) (List.prefix_refl _)
+    exact not_mem_leafSetAt_both_children ht (b := !y) (List.prefix_refl _)
       (by simpa using h1.trans (List.prefix_append _ _)) hx hx'
   · obtain ⟨rfl, h⟩ := List.append_inj (hM.symm.trans hM') heq
     simp only [List.cons.injEq] at h
@@ -321,7 +321,7 @@ theorem disjoint_leafSetAt_offPath (ht : t.leaves.Nodup) {a : List Bool} {m : X}
     exact huu' rfl
   · have h1 : p' ++ [y'] <+: p := List.prefix_of_prefix_length_le
       (⟨q', by rw [hM']; simp⟩ : p' ++ [y'] <+: t.addrOf m) ⟨y :: q, hM.symm⟩ (by simp; omega)
-    exact fdn_not_mem_both ht (b := !y') (List.prefix_refl _)
+    exact not_mem_leafSetAt_both_children ht (b := !y') (List.prefix_refl _)
       (by simpa using h1.trans (List.prefix_append _ _)) hx' hx
 
 /-- The leaves below `a` other than `m` are those of the subtrees adjacent to the path from `a`
@@ -340,8 +340,8 @@ theorem leafSetAt_erase_eq_biUnion (ht : t.leaves.Nodup) {a : List Bool} {m : X}
       simp only [leafSetAt, subtreeAt_addrOf hxt, Option.map_some, Option.getD_some,
         leafSet_leaf, Finset.mem_singleton] at hmc
       exact hxm hmc.symm
-    obtain ⟨u, hu, huc⟩ := fdn_exists_offPath_prefix ht hm hax ⟨x, hxc⟩ hmc
-    exact ⟨u, hu, fdn_leafSetAt_subset_of_prefix t huc hxc⟩
+    obtain ⟨u, hu, huc⟩ := exists_mem_offPath_prefix ht hm hax ⟨x, hxc⟩ hmc
+    exact ⟨u, hu, leafSetAt_subset_of_prefix t huc hxc⟩
   · rintro ⟨u, hu, hxu⟩
     obtain ⟨hsub, hmu⟩ := leafSetAt_offPath_subset ht hm hu
     exact ⟨fun h => hmu (h ▸ hxu), hsub hxu⟩
@@ -364,8 +364,8 @@ theorem displays_iff_of_lca (ht : t.leaves.Nodup) {v : List Bool} {m n z w : X}
     Finset.disjoint_left.1 (disjoint_leafSetAt_children ht v) hm (h ▸ hn)
   have hmt : m ∈ t.leaves := mem_leafSet.1 (leafSetAt_subset t _ hm)
   have hnt : n ∈ t.leaves := mem_leafSet.1 (leafSetAt_subset t _ hn)
-  have hmv : m ∈ t.leafSetAt v := fdn_leafSetAt_subset_of_prefix t (List.prefix_append _ _) hm
-  have hnv : n ∈ t.leafSetAt v := fdn_leafSetAt_subset_of_prefix t (List.prefix_append _ _) hn
+  have hmv : m ∈ t.leafSetAt v := leafSetAt_subset_of_prefix t (List.prefix_append _ _) hm
+  have hnv : n ∈ t.leafSetAt v := leafSetAt_subset_of_prefix t (List.prefix_append _ _) hn
   have hlca : t.lca m n = v := lca_eq_of_mem ht (b := false) hm hn
   have habove : ∀ {x : X}, x ∈ t.leaves → (x ∈ t.leafSetAbove v ↔ x ∉ t.leafSetAt v) :=
     fun hx => by simp [leafSetAbove, hx]
@@ -373,39 +373,39 @@ theorem displays_iff_of_lca (ht : t.leaves.Nodup) {v : List Bool} {m n z w : X}
     geneTreeDisplays, decide_eq_true_eq, habove hz, habove hw]
   constructor
   · rintro ⟨C, hC, ⟨hmC, hnC, hzC, hwC⟩ | ⟨hzC, hwC, hmC, hnC⟩⟩
-    · obtain ⟨c, rfl, -⟩ := fdn_mem_clusters_iff.1 hC
-      have hcv : c <+: v := hlca ▸ fdn_prefix_commonPrefix ((mem_leafSetAt_iff ht).1 hmC).2
+    · obtain ⟨c, rfl, -⟩ := mem_clusters_iff_leafSetAt.1 hC
+      have hcv : c <+: v := hlca ▸ prefix_commonPrefix ((mem_leafSetAt_iff ht).1 hmC).2
         ((mem_leafSetAt_iff ht).1 hnC).2
-      have hsub := fdn_leafSetAt_subset_of_prefix t hcv
+      have hsub := leafSetAt_subset_of_prefix t hcv
       exact Or.inl ⟨fun h => hzC (hsub h), fun h => hwC (hsub h)⟩
-    · obtain ⟨c, rfl, -⟩ := fdn_mem_clusters_iff.1 hC
+    · obtain ⟨c, rfl, -⟩ := mem_clusters_iff_leafSetAt.1 hC
       by_cases hvc : v <+: c
       · obtain ⟨d, rfl⟩ := hvc
         rcases d with _ | ⟨_ | _, d⟩
         · rw [List.append_nil] at hmC
           exact absurd hmv hmC
-        · obtain ⟨u, hu, huc⟩ := fdn_exists_offPath_prefix ht hm ⟨d, by simp⟩ ⟨z, hzC⟩ hmC
-          have hsub := fdn_leafSetAt_subset_of_prefix t huc
+        · obtain ⟨u, hu, huc⟩ := exists_mem_offPath_prefix ht hm ⟨d, by simp⟩ ⟨z, hzC⟩ hmC
+          have hsub := leafSetAt_subset_of_prefix t huc
           exact Or.inr (Or.inl ⟨u, hu, hsub hzC, hsub hwC⟩)
-        · obtain ⟨u, hu, huc⟩ := fdn_exists_offPath_prefix ht hn ⟨d, by simp⟩ ⟨z, hzC⟩ hnC
-          have hsub := fdn_leafSetAt_subset_of_prefix t huc
+        · obtain ⟨u, hu, huc⟩ := exists_mem_offPath_prefix ht hn ⟨d, by simp⟩ ⟨z, hzC⟩ hnC
+          have hsub := leafSetAt_subset_of_prefix t huc
           exact Or.inr (Or.inr ⟨u, hu, hsub hzC, hsub hwC⟩)
       · have hout : ∀ {x : X}, x ∈ t.leafSetAt c → x ∉ t.leafSetAt v := by
           intro x hxc hxv
           rcases List.prefix_or_prefix_of_prefix ((mem_leafSetAt_iff ht).1 hxv).2
               ((mem_leafSetAt_iff ht).1 hxc).2 with h | h
           · exact hvc h
-          · exact hmC (fdn_leafSetAt_subset_of_prefix t h hmv)
+          · exact hmC (leafSetAt_subset_of_prefix t h hmv)
         exact Or.inl ⟨hout hzC, hout hwC⟩
   · rintro (⟨hzv, hwv⟩ | ⟨u, hu, hzu, hwu⟩ | ⟨u, hu, hzu, hwu⟩)
-    · exact ⟨t.leafSetAt v, fdn_mem_clusters_iff.2 ⟨v, rfl, ⟨m, hmv⟩⟩,
+    · exact ⟨t.leafSetAt v, mem_clusters_iff_leafSetAt.2 ⟨v, rfl, ⟨m, hmv⟩⟩,
         Or.inl ⟨hmv, hnv, hzv, hwv⟩⟩
     · obtain ⟨hsub, hmu⟩ := leafSetAt_offPath_subset ht hm hu
-      refine ⟨t.leafSetAt u, fdn_mem_clusters_iff.2 ⟨u, rfl, ⟨z, hzu⟩⟩,
+      refine ⟨t.leafSetAt u, mem_clusters_iff_leafSetAt.2 ⟨u, rfl, ⟨z, hzu⟩⟩,
         Or.inr ⟨hzu, hwu, hmu, fun hnu => ?_⟩⟩
       exact Finset.disjoint_left.1 (disjoint_leafSetAt_children ht v) (hsub hnu) hn
     · obtain ⟨hsub, hnu⟩ := leafSetAt_offPath_subset ht hn hu
-      refine ⟨t.leafSetAt u, fdn_mem_clusters_iff.2 ⟨u, rfl, ⟨z, hzu⟩⟩,
+      refine ⟨t.leafSetAt u, mem_clusters_iff_leafSetAt.2 ⟨u, rfl, ⟨z, hzu⟩⟩,
         Or.inr ⟨hzu, hwu, fun hmu => ?_, hnu⟩⟩
       exact Finset.disjoint_left.1 (disjoint_leafSetAt_children ht v) hm (hsub hmu)
 
@@ -415,11 +415,11 @@ theorem displays_iff_of_lca (ht : t.leaves.Nodup) {v : List Bool} {m n z w : X}
 theorem isHierarchy_clusters [Fintype X] (ht : t.leaves.Nodup) (hu : t.leafSet = univ) :
     IsHierarchy t.clusters := by
   refine ⟨by rw [← hu]; exact leafSet_mem_clusters t, fun x => ?_, fun A hA => ?_,
-    fun A hA B hB => fdn_clusters_laminar ht hA hB⟩
+    fun A hA B hB => clusters_laminar ht hA hB⟩
   · have hx : x ∈ t.leaves := mem_leafSet.1 (hu ▸ Finset.mem_univ x)
-    refine fdn_mem_clusters_iff.2 ⟨t.addrOf x, ?_, Finset.singleton_nonempty x⟩
+    refine mem_clusters_iff_leafSetAt.2 ⟨t.addrOf x, ?_, Finset.singleton_nonempty x⟩
     simp [leafSetAt, subtreeAt_addrOf hx, leafSet_leaf]
-  · obtain ⟨c, rfl, hne⟩ := fdn_mem_clusters_iff.1 hA
+  · obtain ⟨c, rfl, hne⟩ := mem_clusters_iff_leafSetAt.1 hA
     exact hne
 
 /-- The unrooted tree of a gene tree whose leaves are all the taxa, each once, is binary. -/
@@ -428,8 +428,8 @@ theorem isBinaryTree_unroot_clusters [Fintype X] (ht : t.leaves.Nodup) (hu : t.l
   refine ⟨t.clusters, isHierarchy_clusters ht hu, rfl,
     (isBinaryHierarchy_iff_card_childClusters.1 ⟨isHierarchy_clusters ht hu, ?_⟩).2⟩
   intro A hA hA2
-  obtain ⟨c, rfl, x, hx⟩ := fdn_mem_clusters_iff.1 hA
-  obtain ⟨s, hs, -⟩ := fdn_mem_leafSetAt.1 hx
+  obtain ⟨c, rfl, x, hx⟩ := mem_clusters_iff_leafSetAt.1 hA
+  obtain ⟨s, hs, -⟩ := mem_leafSetAt.1 hx
   cases s with
   | leaf y =>
     have : t.leafSetAt c = {y} := by simp [leafSetAt, hs, leafSet_leaf]
@@ -438,12 +438,12 @@ theorem isBinaryTree_unroot_clusters [Fintype X] (ht : t.leaves.Nodup) (hu : t.l
   | node l r =>
     refine ⟨t.leafSetAt (c ++ [false]), ?_, t.leafSetAt (c ++ [true]), ?_,
       disjoint_leafSetAt_children ht c, (leafSetAt_eq_union ⟨l, r, hs⟩).symm⟩
-    · refine fdn_mem_clusters_iff.2 ⟨_, rfl, ?_⟩
+    · refine mem_clusters_iff_leafSetAt.2 ⟨_, rfl, ?_⟩
       rw [leafSetAt_left hs]
-      exact fdn_leafSet_nonempty l
-    · refine fdn_mem_clusters_iff.2 ⟨_, rfl, ?_⟩
+      exact nonempty_leafSet l
+    · refine mem_clusters_iff_leafSetAt.2 ⟨_, rfl, ?_⟩
       rw [leafSetAt_right hs]
-      exact fdn_leafSet_nonempty r
+      exact nonempty_leafSet r
 
 /-- **Rooting does not change the quartets.** A gene tree whose leaves are all the taxa, each once,
 displays `ab|ce` exactly when the unrooted tree of its clusters does. -/
@@ -457,7 +457,7 @@ theorem displays_iff_displays_unroot [Fintype X] (hu : t.leafSet = univ)
 
 /-- Each cluster `A` of a binary hierarchy is the set of the taxa of a gene tree with distinct leaf
 labels whose clusters are the clusters of the hierarchy inside `A`. -/
-theorem fdn_exists_geneTree_of_mem_binaryHierarchy [Fintype X] {H : Finset (Finset X)}
+theorem exists_geneTree_of_mem_binaryHierarchy [Fintype X] {H : Finset (Finset X)}
     (hH : IsBinaryHierarchy H) : ∀ n, ∀ A ∈ H, A.card = n →
       ∃ s : GeneTree X, s.leaves.Nodup ∧ s.leafSet = A ∧ s.clusters = H.filter (· ⊆ A) := by
   obtain ⟨hHier, hbin⟩ := hH
@@ -528,7 +528,7 @@ rootings. -/
 theorem exists_geneTree_of_isBinaryTree [Fintype X] {T : Finset (Finset X)} (hT : IsBinaryTree T) :
     ∃ t : GeneTree X, t.leaves.Nodup ∧ t.leafSet = univ ∧ unroot t.clusters = T := by
   obtain ⟨H, hH, hHT, hbin⟩ := hT
-  obtain ⟨s, hnd, hset, hcl⟩ := fdn_exists_geneTree_of_mem_binaryHierarchy
+  obtain ⟨s, hnd, hset, hcl⟩ := exists_geneTree_of_mem_binaryHierarchy
     (isBinaryHierarchy_iff_card_childClusters.2 ⟨hH, hbin⟩) _ univ hH.1 rfl
   refine ⟨s, hnd, hset, ?_⟩
   rw [hcl, Finset.filter_true_of_mem fun D _ => Finset.subset_univ D, hHT]

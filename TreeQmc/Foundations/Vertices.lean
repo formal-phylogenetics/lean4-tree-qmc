@@ -139,7 +139,7 @@ theorem subtreeAt_append (t : GeneTree X) (u w : List Bool) :
 
 omit [DecidableEq X] in
 /-- The leaves of the subtree below a vertex are a block of consecutive leaves of the tree. -/
-theorem fdn_leaves_infix_of_subtreeAt {t s : GeneTree X} {v : List Bool}
+theorem leaves_infix_of_subtreeAt {t s : GeneTree X} {v : List Bool}
     (h : t.subtreeAt v = some s) : s.leaves <:+: t.leaves := by
   induction v generalizing t with
   | nil =>
@@ -156,16 +156,16 @@ theorem fdn_leaves_infix_of_subtreeAt {t s : GeneTree X} {v : List Bool}
 
 /-- The leaves below a vertex of the left subtree of the root are those below it in that
 subtree. -/
-theorem fdn_leafSetAt_node_false (l r : GeneTree X) (v : List Bool) :
+theorem leafSetAt_node_false (l r : GeneTree X) (v : List Bool) :
     (node l r).leafSetAt (false :: v) = l.leafSetAt v := rfl
 
 /-- The leaves below a vertex of the right subtree of the root are those below it in that
 subtree. -/
-theorem fdn_leafSetAt_node_true (l r : GeneTree X) (v : List Bool) :
+theorem leafSetAt_node_true (l r : GeneTree X) (v : List Bool) :
     (node l r).leafSetAt (true :: v) = r.leafSetAt v := rfl
 
 /-- A taxon is below `v` exactly when `v` is a vertex whose subtree has a leaf labelled by it. -/
-theorem fdn_mem_leafSetAt {t : GeneTree X} {v : List Bool} {x : X} :
+theorem mem_leafSetAt {t : GeneTree X} {v : List Bool} {x : X} :
     x ∈ t.leafSetAt v ↔ ∃ s, t.subtreeAt v = some s ∧ x ∈ s.leaves := by
   unfold leafSetAt
   cases t.subtreeAt v <;> simp
@@ -195,7 +195,7 @@ theorem disjoint_leafSetAt_children {t : GeneTree X} (ht : t.leaves.Nodup) (v : 
     | leaf x => simp [leafSetAt, subtreeAt_append, h, subtreeAt]
     | node l r =>
       rw [leafSetAt_left h, leafSetAt_right h, Finset.disjoint_left]
-      have hn := ht.sublist (fdn_leaves_infix_of_subtreeAt h).sublist
+      have hn := ht.sublist (leaves_infix_of_subtreeAt h).sublist
       simp only [leaves, List.nodup_append] at hn
       intro x hxl hxr
       exact hn.2.2 x (mem_leafSet.1 hxl) x (mem_leafSet.1 hxr) rfl
@@ -205,20 +205,20 @@ theorem leafSetAt_nil (t : GeneTree X) : t.leafSetAt [] = t.leafSet := by
 
 theorem leafSetAt_subset (t : GeneTree X) (v : List Bool) : t.leafSetAt v ⊆ t.leafSet := by
   intro x hx
-  obtain ⟨s, h, hx⟩ := fdn_mem_leafSetAt.1 hx
-  exact mem_leafSet.2 ((fdn_leaves_infix_of_subtreeAt h).subset hx)
+  obtain ⟨s, h, hx⟩ := mem_leafSetAt.1 hx
+  exact mem_leafSet.2 ((leaves_infix_of_subtreeAt h).subset hx)
 
 /-- The leaves below a vertex include those below every vertex under it. -/
-theorem fdn_leafSetAt_subset_of_prefix (t : GeneTree X) {u w : List Bool} (h : u <+: w) :
+theorem leafSetAt_subset_of_prefix (t : GeneTree X) {u w : List Bool} (h : u <+: w) :
     t.leafSetAt w ⊆ t.leafSetAt u := by
   obtain ⟨d, rfl⟩ := h
   intro x hx
-  obtain ⟨s, hs, hx⟩ := fdn_mem_leafSetAt.1 hx
+  obtain ⟨s, hs, hx⟩ := mem_leafSetAt.1 hx
   rw [subtreeAt_append] at hs
   rcases hu : t.subtreeAt u with _ | s'
   · simp [hu] at hs
   · rw [hu, Option.bind_some] at hs
-    exact fdn_mem_leafSetAt.2 ⟨s', hu, (fdn_leaves_infix_of_subtreeAt hs).subset hx⟩
+    exact mem_leafSetAt.2 ⟨s', hu, (leaves_infix_of_subtreeAt hs).subset hx⟩
 
 omit [DecidableEq X] in
 theorem mem_internalVertices {t : GeneTree X} {v : List Bool} :
@@ -254,11 +254,11 @@ theorem mem_leafSetAt_iff {t : GeneTree X} (ht : t.leaves.Nodup) {v : List Bool}
     | nil => simp [leafSetAt_nil]
     | cons b v =>
       cases b
-      · rw [fdn_leafSetAt_node_false, ihl hl]
+      · rw [leafSetAt_node_false, ihl hl]
         by_cases hx : x ∈ l.leaves
         · simp [addrOf, hx, leaves]
         · simp [addrOf, hx, leaves]
-      · rw [fdn_leafSetAt_node_true, ihr hr]
+      · rw [leafSetAt_node_true, ihr hr]
         by_cases hx : x ∈ l.leaves
         · have hxr : x ∉ r.leaves := fun h => hlr x hx x h rfl
           simp [addrOf, hx, hxr, leaves]
@@ -315,27 +315,27 @@ theorem height_lt_length_leaves (t : GeneTree X) : t.height < t.leaves.length :=
 /-! ### The lowest common ancestor -/
 
 /-- The longest common prefix of two paths is a prefix of the first. -/
-theorem fdn_commonPrefix_prefix_left : ∀ u w : List Bool, commonPrefix u w <+: u
+theorem commonPrefix_prefix_left : ∀ u w : List Bool, commonPrefix u w <+: u
   | [], _ => by simp [commonPrefix]
   | _ :: _, [] => by simp [commonPrefix]
   | b :: u, c :: w => by
     simp only [commonPrefix]
     split_ifs
-    · exact List.cons_prefix_cons.2 ⟨rfl, fdn_commonPrefix_prefix_left u w⟩
+    · exact List.cons_prefix_cons.2 ⟨rfl, commonPrefix_prefix_left u w⟩
     · exact List.nil_prefix
 
 /-- The longest common prefix of two paths is a prefix of the second. -/
-theorem fdn_commonPrefix_prefix_right : ∀ u w : List Bool, commonPrefix u w <+: w
+theorem commonPrefix_prefix_right : ∀ u w : List Bool, commonPrefix u w <+: w
   | [], _ => by simp [commonPrefix]
   | _ :: _, [] => by simp [commonPrefix]
   | b :: u, c :: w => by
     simp only [commonPrefix]
     split_ifs with h
-    · exact List.cons_prefix_cons.2 ⟨h, fdn_commonPrefix_prefix_right u w⟩
+    · exact List.cons_prefix_cons.2 ⟨h, commonPrefix_prefix_right u w⟩
     · exact List.nil_prefix
 
 /-- `commonPrefix u w` is the longest common prefix: every common prefix is a prefix of it. -/
-theorem fdn_prefix_commonPrefix : ∀ {p u w : List Bool}, p <+: u → p <+: w →
+theorem prefix_commonPrefix : ∀ {p u w : List Bool}, p <+: u → p <+: w →
     p <+: commonPrefix u w
   | [], _, _, _, _ => List.nil_prefix
   | _ :: _, [], _, hu, _ => absurd hu (by simp)
@@ -345,13 +345,13 @@ theorem fdn_prefix_commonPrefix : ∀ {p u w : List Bool}, p <+: u → p <+: w �
     obtain ⟨rfl, hu⟩ := hu
     obtain ⟨rfl, hw⟩ := hw
     simp only [commonPrefix, ite_true]
-    exact List.cons_prefix_cons.2 ⟨rfl, fdn_prefix_commonPrefix hu hw⟩
+    exact List.cons_prefix_cons.2 ⟨rfl, prefix_commonPrefix hu hw⟩
 
 /-- Two paths that agree up to `v` and then turn apart have `v` as their longest common prefix. -/
-theorem fdn_commonPrefix_append_cons : ∀ (v : List Bool) (b : Bool) (s s' : List Bool),
+theorem commonPrefix_append_cons : ∀ (v : List Bool) (b : Bool) (s s' : List Bool),
     commonPrefix (v ++ b :: s) (v ++ (!b) :: s') = v
   | [], b, s, s' => by cases b <;> simp [commonPrefix]
-  | a :: v, b, s, s' => by simp [commonPrefix, fdn_commonPrefix_append_cons v b s s']
+  | a :: v, b, s, s' => by simp [commonPrefix, commonPrefix_append_cons v b s s']
 
 /-- Two distinct leaves of a tree with distinct leaf labels have an internal lowest common
 ancestor, with one of them below each of its children. -/
@@ -399,7 +399,7 @@ theorem lca_eq_of_mem {t : GeneTree X} (ht : t.leaves.Nodup) {x y : X} {v : List
   obtain ⟨-, s', hs'⟩ := (mem_leafSetAt_iff ht).1 hy
   simp only [List.append_assoc, List.singleton_append] at hs hs'
   rw [lca, ← hs, ← hs']
-  exact fdn_commonPrefix_append_cons v b s s'
+  exact commonPrefix_append_cons v b s s'
 
 /-! ### Sums along paths -/
 
@@ -410,7 +410,7 @@ theorem pathSum_nil {R : Type*} [AddCommMonoid R] (t : GeneTree X) (g : Finset X
 
 omit [DecidableEq X] in
 /-- The sibling of a vertex of a path at depth `i` does not depend on the path below it. -/
-theorem fdn_offChild_append_of_lt {v : List Bool} (w : List Bool) {i : ℕ} (hi : i < v.length) :
+theorem offChild_append_of_lt {v : List Bool} (w : List Bool) {i : ℕ} (hi : i < v.length) :
     offChild (v ++ w) i = offChild v i := by
   simp only [offChild, List.take_append_of_le_length hi.le, List.getD_eq_getElem?_getD,
     List.getElem?_append_left hi]
@@ -422,7 +422,7 @@ theorem pathSum_append_singleton {R : Type*} [AddCommMonoid R] (t : GeneTree X)
   simp only [pathSum, List.length_append, List.length_singleton, Finset.sum_range_succ]
   congr 1
   · refine Finset.sum_congr rfl fun i hi => ?_
-    rw [fdn_offChild_append_of_lt [b] (Finset.mem_range.1 hi)]
+    rw [offChild_append_of_lt [b] (Finset.mem_range.1 hi)]
   · simp [offChild]
 
 /-- The difference of the prefixes of a vertex `u` and of a vertex `a` on the path to it is the sum
@@ -440,7 +440,7 @@ theorem pathSum_sub_pathSum {R : Type*} [AddCommGroup R] (t : GeneTree X) (g : F
         ∑ i ∈ range a.length, g (t.leafSetAt (offChild a i)) := by
     rw [hlow]
     exact Finset.sum_congr rfl fun i hi => by
-      rw [fdn_offChild_append_of_lt s (Finset.mem_range.1 hi)]
+      rw [offChild_append_of_lt s (Finset.mem_range.1 hi)]
   rw [pathSum, pathSum, ← Finset.sum_filter_add_sum_filter_not (range (a ++ s).length)
     (fun i => a.length ≤ i), hsame, add_sub_cancel_right, offPath, Finset.sum_image]
   intro i hi j hj hij

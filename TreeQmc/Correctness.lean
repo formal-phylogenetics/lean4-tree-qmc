@@ -218,7 +218,7 @@ private theorem cor_q_split (ht : t.leaves.Nodup) {v : List Bool} {X Y : L} {m n
   obtain ⟨-, -, hzw, hzm, hzn, hwm, hwn, hD⟩ := cor_q_ne_zero h0
   have hA : ∀ b : Bool, ∀ x, x ∈ t.leafSetAbove v → x ∉ t.leafSetAt (v ++ [b]) :=
     fun b x hx hx' => (Finset.mem_sdiff.1 hx).2
-      (fdn_leafSetAt_subset_of_prefix t (List.prefix_append _ _) hx')
+      (leafSetAt_subset_of_prefix t (List.prefix_append _ _) hx')
   have hlr := disjoint_leafSetAt_children ht v
   rcases (displays_iff_of_lca ht hm hn (mem_leafSet.1 hz) (mem_leafSet.1 hw) hzm hzn hwm hwn
     hzw).1 hD with ⟨h1, h2⟩ | ⟨u, hu, h1, h2⟩ | ⟨u, hu, h1, h2⟩
@@ -447,7 +447,7 @@ private theorem cor_displays_right (ht : t.leaves.Nodup) {v : List Bool} {m n z 
     (mem_leafSet.1 (leafSetAt_subset t _ hw)) hzm hzn hwm hwn hzw]
   constructor
   · rintro (⟨h, -⟩ | ⟨u, hu, hzu, -⟩ | h)
-    · exact absurd (fdn_leafSetAt_subset_of_prefix t (List.prefix_append _ _) hz)
+    · exact absurd (leafSetAt_subset_of_prefix t (List.prefix_append _ _) hz)
         (Finset.mem_sdiff.1 h).2
     · exact absurd hz (Finset.disjoint_left.1 (disjoint_leafSetAt_children ht v)
         ((leafSetAt_offPath_subset ht hm hu).1 hzu))
@@ -466,7 +466,7 @@ private theorem cor_displays_left (ht : t.leaves.Nodup) {v : List Bool} {m n z w
     (mem_leafSet.1 (leafSetAt_subset t _ hw)) hzm hzn hwm hwn hzw]
   constructor
   · rintro (⟨h, -⟩ | h | ⟨u, hu, hzu, -⟩)
-    · exact absurd (fdn_leafSetAt_subset_of_prefix t (List.prefix_append _ _) hz)
+    · exact absurd (leafSetAt_subset_of_prefix t (List.prefix_append _ _) hz)
         (Finset.mem_sdiff.1 h).2
     · exact h
     · exact absurd ((leafSetAt_offPath_subset ht hn hu).1 hzu)
@@ -579,7 +579,7 @@ private theorem cor_Av (ht : t.leaves.Nodup) (v : List Bool) (X Y : L) :
 
 omit [DecidableEq S] in
 /-- The leaves of `s` labelled by a singleton `D` that labels the leaf `d ∈ s`: `d` alone. -/
-theorem cor_filter_label_eq_singleton (hℓ : ℓ.IsValid) {D : L} (hD : ℓ.isArt D = false)
+theorem filter_label_eq_singleton (hℓ : ℓ.IsValid) {D : L} (hD : ℓ.isArt D = false)
     {s : Finset S} {d : S} (hd : d ∈ s) (hdD : ℓ.label d = D) :
     s.filter (fun n => ℓ.label n = D) = {d} := by
   ext n
@@ -594,7 +594,7 @@ omit [DecidableEq S] in
 /-- `c_D = I(d) = 1` for a singleton `D` labelling the leaf `d ∈ s`. -/
 private theorem cor_cnt_singleton (hℓ : ℓ.IsValid) {D : L} (hD : ℓ.isArt D = false)
     {s : Finset S} {d : S} (hd : d ∈ s) (hdD : ℓ.label d = D) : cnt ℓ D s = 1 := by
-  rw [cnt, cor_filter_label_eq_singleton hℓ hD hd hdD, Finset.sum_singleton,
+  rw [cnt, filter_label_eq_singleton hℓ hD hd hdD, Finset.sum_singleton,
     hℓ.imp_eq_one d (by rw [hdD]; exact hD)]
 
 /-- For a singleton `D` labelling the leaf `d` below `a`, the prefix-sum technique:
@@ -602,7 +602,7 @@ private theorem cor_cnt_singleton (hℓ : ℓ.IsValid) {D : L} (hD : ℓ.isArt D
 private theorem cor_f_singleton (hℓ : ℓ.IsValid) (ht : t.leaves.Nodup) {g : Finset S → ℝ}
     {D : L} (hD : ℓ.isArt D = false) {a : List Bool} {d : S} (hd : d ∈ t.leafSetAt a)
     (hdD : ℓ.label d = D) : cor_f ℓ t g D a = t.pathSum g (t.addrOf d) - t.pathSum g a := by
-  rw [cor_f, cor_filter_label_eq_singleton hℓ hD hd hdD, Finset.sum_singleton,
+  rw [cor_f, filter_label_eq_singleton hℓ hD hd hdD, Finset.sum_singleton,
     hℓ.imp_eq_one d (by rw [hdD]; exact hD), one_mul,
     pathSum_sub_pathSum t g ((mem_leafSetAt_iff ht).1 hd).2]
 
@@ -753,7 +753,7 @@ theorem lemma4_A (hℓ : ℓ.IsValid) (ht : t.leaves.Nodup) {v : List Bool}
   -- the leaves below `v` are not above it
   have habove : ∀ b : Bool, ∀ x ∈ t.leafSetAt (v ++ [b]), x ∉ t.leafSetAbove v :=
     fun b x hx h => (Finset.mem_sdiff.1 h).2
-      (fdn_leafSetAt_subset_of_prefix t (List.prefix_append _ _) hx)
+      (leafSetAt_subset_of_prefix t (List.prefix_append _ _) hx)
   rw [cor_Av ht]
   refine ⟨fun hXa hYa => ?_, fun hXa hYa => ?_, fun hXa hYa => ?_, fun hXa hYa => ?_⟩
   · rw [pairWeight_pair_eq_gXY hℓ hXa hYa hXY]

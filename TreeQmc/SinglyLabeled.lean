@@ -19,12 +19,12 @@ and `y` leaves the subtrees `GeneTree.pathForest t x y`, in order from `x` to `y
   `x, y | w, z` if `i = j` and `x, z | w, y` if `i > j`; `main_siblings_iff`: `x, y` are siblings
   exactly when `w, z` are in the same subtree.
 * `main_bad_sum`: `B[X, Y] = ∑_i C(|t_i|, 2)`; with the weights of a multilabeled gene tree, for
-  singletons `X, Y`, `B[X, Y] = ∑_i ∑_{z, w ∈ t_i : Z ≠ W} I(z) I(w)` (`sl_bad_eq_sum_pairWeight`,
+  singletons `X, Y`, `B[X, Y] = ∑_i ∑_{z, w ∈ t_i : Z ≠ W} I(z) I(w)` (`bad_eq_sum_pathForest`,
   for Eq. 12).
 * `main_good_from_bad`: `G[X, Y] = C(n - 2, 2) - B[X, Y]`.
 * `equation6`: `B[X, Y] = A[X, Y] + L[X, Y] + R[X, Y]`, the sum of `main_bad_sum` regrouped into the
   subtree above `lca(x, y)` and the subtrees off the paths down to `x` and to `y`
-  (`sl_sum_pathForest`), with `A`, `L`, `R` given by Eqs. 8-10, from `c[v]` and the prefixes `p[v]`
+  (`sum_pathForest`), with `A`, `L`, `R` given by Eqs. 8-10, from `c[v]` and the prefixes `p[v]`
   (Eq. 7, `equation7`).
 -/
 
@@ -77,9 +77,9 @@ private lemma sl_offChild_nonempty {m : S} (hm : m ∈ t.leaves) {i : ℕ}
       unfold offChild
       cases (t.addrOf m).getD i false
       · rw [Bool.not_false, leafSetAt_right hs]
-        exact fdn_leafSet_nonempty r
+        exact nonempty_leafSet r
       · rw [Bool.not_true, leafSetAt_left hs]
-        exact fdn_leafSet_nonempty l
+        exact nonempty_leafSet l
 
 /-- The root of the subtree off the path `u` at depth `i`, below the vertex `a`, is in `P(a, u)`. -/
 private lemma sl_offChild_mem_offPath {a u : List Bool} {i : ℕ} (hai : a.length ≤ i)
@@ -99,7 +99,7 @@ private lemma sl_disjoint_offChild_take (ht : t.leaves.Nodup) {u : List Bool} {i
     Disjoint (t.leafSetAt (offChild u i)) (t.leafSetAt (u.take j)) := by
   rw [Finset.disjoint_left]
   intro z hz hz'
-  refine fdn_not_mem_both ht (p := u.take i) (b := u.getD i false) ?_ (List.prefix_refl _) hz' hz
+  refine not_mem_leafSetAt_both_children ht (p := u.take i) (b := u.getD i false) ?_ (List.prefix_refl _) hz' hz
   refine List.prefix_of_prefix_length_le (sl_take_append_getD_prefix hi) (List.take_prefix j u) ?_
   simp only [List.length_append, List.length_take, List.length_singleton]
   omega
@@ -112,7 +112,7 @@ private lemma sl_take_sub (ht : t.leaves.Nodup) {a : List Bool} {m : S} (hm : m 
       t.leafSetAt ((t.addrOf m).take j) ⊆ t.leafSetAt a := by
   obtain ⟨hmt, ham⟩ := (mem_leafSetAt_iff ht).1 hm
   refine ⟨(mem_leafSetAt_iff ht).2 ⟨hmt, List.take_prefix j _⟩,
-    fdn_leafSetAt_subset_of_prefix t
+    leafSetAt_subset_of_prefix t
       (List.prefix_of_prefix_length_le ham (List.take_prefix j _) ?_)⟩
   have := ham.length_le
   simp only [List.length_take]
@@ -140,8 +140,8 @@ private lemma sl_pathForest_props (ht : t.leaves.Nodup) {x y : S} (hx : x ∈ t.
     (hy : y ∈ t.leaves) (hxy : x ≠ y) :
     ∀ F ∈ t.pathForest x y, x ∉ F ∧ y ∉ F ∧ F.Nonempty ∧ F ⊆ t.leafSet := by
   obtain ⟨-, b, hxb, hyb⟩ := lca_spec ht hx hy hxy
-  have hxv := fdn_leafSetAt_subset_of_prefix t (List.prefix_append _ _) hxb
-  have hyv := fdn_leafSetAt_subset_of_prefix t (List.prefix_append _ _) hyb
+  have hxv := leafSetAt_subset_of_prefix t (List.prefix_append _ _) hxb
+  have hyv := leafSetAt_subset_of_prefix t (List.prefix_append _ _) hyb
   have hd := sl_disjoint_children ht (t.lca x y) b
   intro F hF
   rcases sl_mem_pathForest.1 hF with ⟨i, h1, h2, rfl⟩ | ⟨hne, rfl⟩ | ⟨i, h1, h2, rfl⟩
@@ -199,7 +199,7 @@ private lemma sl_pathForest_pairwise (ht : t.leaves.Nodup) {x y : S} (hx : x ∈
   have hd := sl_disjoint_children ht (t.lca x y) b
   have habove : ∀ c : Bool,
       Disjoint (t.leafSetAbove (t.lca x y)) (t.leafSetAt (t.lca x y ++ [c])) := fun c =>
-    Disjoint.mono_right (fdn_leafSetAt_subset_of_prefix t (List.prefix_append _ _))
+    Disjoint.mono_right (leafSetAt_subset_of_prefix t (List.prefix_append _ _))
       Finset.sdiff_disjoint
   have hlen : ∀ c : Bool, (t.lca x y ++ [c]).length = (t.lca x y).length + 1 := fun c => by simp
   simp only [pathForest, List.pairwise_append, List.pairwise_map, List.pairwise_reverse]
@@ -211,7 +211,7 @@ private lemma sl_pathForest_pairwise (ht : t.leaves.Nodup) {x y : S} (hx : x ∈
     · rw [List.mem_range'_1] at hj
       exact fun h => Finset.disjoint_left.1 hd
         ((sl_take_sub ht hxb (j := j) (by rw [hlen]; omega)).2 h) hyb
-    · exact fdn_leafSetAt_subset_of_prefix t (List.prefix_append _ _)
+    · exact leafSetAt_subset_of_prefix t (List.prefix_append _ _)
     · rw [List.mem_range'_1] at hi
       exact sl_disjoint_offChild_take ht (by omega) hij
   · split_ifs <;> simp
@@ -231,7 +231,7 @@ private lemma sl_pathForest_pairwise (ht : t.leaves.Nodup) {x y : S} (hx : x ∈
     · rw [List.mem_range'_1] at hj
       exact fun h => Finset.disjoint_left.1 hd hxb
         ((sl_take_sub ht hyb (j := j) (by rw [hlen]; omega)).2 h)
-    · exact fdn_leafSetAt_subset_of_prefix t (List.prefix_append _ _)
+    · exact leafSetAt_subset_of_prefix t (List.prefix_append _ _)
     · rw [List.mem_range'_1] at hi
       exact sl_disjoint_offChild_take ht (by omega) hij
   · intro F hF G hG
@@ -286,7 +286,7 @@ private lemma sl_displays_of_vertex {a b c e : S} (ha : a ∈ t.leaves) (hb : b 
     t.Displays a b c e := by
   rw [displays_iff_geneTreeDisplays hab hac hae hbc hbe hce ha hb hc he, geneTreeDisplays,
     decide_eq_true_eq]
-  exact ⟨_, fdn_mem_clusters_iff.2 ⟨p, rfl, ⟨a, hap⟩⟩, Or.inl ⟨hap, hbp, hcp, hep⟩⟩
+  exact ⟨_, mem_clusters_iff_leafSetAt.2 ⟨p, rfl, ⟨a, hap⟩⟩, Or.inl ⟨hap, hbp, hcp, hep⟩⟩
 
 /-- The subtrees off the path between `x` and `y` are pairwise disjoint. -/
 private lemma sl_pathForest_pairwise_disjoint (ht : t.leaves.Nodup) {x y : S}
@@ -300,7 +300,7 @@ private lemma sl_pathForest_pairwise_disjoint (ht : t.leaves.Nodup) {x y : S}
 /-! ### Sums over pairs of leaves -/
 
 /-- The ordered pairs of two elements of `A ⊆ s`. -/
-theorem sl_sum_pairs_one (s A : Finset S) (hA : A ⊆ s) (F : S → S → ℝ) :
+theorem sum_sum_ite_mem (s A : Finset S) (hA : A ⊆ s) (F : S → S → ℝ) :
     ∑ z ∈ s, ∑ w ∈ s, (if z ∈ A ∧ w ∈ A then F z w else 0) = ∑ z ∈ A, ∑ w ∈ A, F z w := by
   have h : ∀ z ∈ s, ∑ w ∈ s, (if z ∈ A ∧ w ∈ A then F z w else 0) =
       if z ∈ A then ∑ w ∈ A, F z w else 0 := by
@@ -330,7 +330,7 @@ private lemma sl_sum_pairs {ι : Type*} (s : Finset S) (I : Finset ι) (T : ι �
   calc _ = ∑ z ∈ s, ∑ i ∈ I, ∑ w ∈ s, (if z ∈ T i ∧ w ∈ T i then F z w else 0) :=
         Finset.sum_congr rfl fun z _ => Finset.sum_comm
     _ = ∑ i ∈ I, ∑ z ∈ s, ∑ w ∈ s, (if z ∈ T i ∧ w ∈ T i then F z w else 0) := Finset.sum_comm
-    _ = _ := Finset.sum_congr rfl fun i hi => sl_sum_pairs_one s (T i) (hT i hi) F
+    _ = _ := Finset.sum_congr rfl fun i hi => sum_sum_ite_mem s (T i) (hT i hi) F
 
 /-- The ordered pairs of two distinct elements of `A`: `2 C(|A|, 2)`. -/
 private lemma sl_sum_ne (A : Finset S) :
@@ -344,7 +344,7 @@ private lemma sl_sum_ne (A : Finset S) :
 
 omit [DecidableEq S] in
 /-- A sum over four leaves whose terms vanish unless the first two are `x` and `y`. -/
-theorem sl_sum_collapse {s : Finset S} {x y : S} (hx : x ∈ s) (hy : y ∈ s)
+theorem sum_four_collapse {s : Finset S} {x y : S} (hx : x ∈ s) (hy : y ∈ s)
     (f : S → S → S → S → ℝ) (hf : ∀ m n z w, (m ≠ x ∨ n ≠ y) → f m n z w = 0) :
     ∑ m ∈ s, ∑ n ∈ s, ∑ z ∈ s, ∑ w ∈ s, f m n z w = ∑ z ∈ s, ∑ w ∈ s, f x y z w := by
   rw [Finset.sum_eq_single x (fun m _ hm => Finset.sum_eq_zero fun n _ => Finset.sum_eq_zero
@@ -353,7 +353,7 @@ theorem sl_sum_collapse {s : Finset S} {x y : S} (hx : x ∈ s) (hy : y ∈ s)
       fun w _ => hf x n z w (Or.inr hn)) (fun h => absurd hy h)]
 
 /-- Four distinct elements. -/
-theorem sl_card_four {a b c e : S} (hab : a ≠ b) (hac : a ≠ c) (hae : a ≠ e) (hbc : b ≠ c)
+theorem card_insert_four {a b c e : S} (hab : a ≠ b) (hac : a ≠ c) (hae : a ≠ e) (hbc : b ≠ c)
     (hbe : b ≠ e) (hce : c ≠ e) : ({a, b, c, e} : Finset S).card = 4 := by
   rw [Finset.card_insert_of_notMem (by simp [hab, hac, hae]),
     Finset.card_insert_of_notMem (by simp [hbc, hbe]), Finset.card_pair hce]
@@ -361,7 +361,7 @@ theorem sl_card_four {a b c e : S} (hab : a ≠ b) (hac : a ≠ c) (hae : a ≠ 
 omit [DecidableEq S] in
 /-- The ordered pairs of species of `A` with distinct labels, weighted by `I(z) I(w)`: twice the
 total weight of the unordered pairs, `2 ∑_{z, w ∈ A : Z ≠ W} I(z) I(w)`. -/
-theorem sl_sum_label_ne {L : Type*} [DecidableEq L] (ℓ : Labelling S L) (A : Finset S) :
+theorem sum_sum_label_ne {L : Type*} [DecidableEq L] (ℓ : Labelling S L) (A : Finset S) :
     ∑ z ∈ A, ∑ w ∈ A, (if ℓ.label z ≠ ℓ.label w then ℓ.imp z * ℓ.imp w else 0) =
       2 * pairWeight ℓ ∅ A := by
   rw [pairWeight]
@@ -376,7 +376,7 @@ private lemma sl_ite_and_swap {P Q : Prop} [Decidable P] [Decidable Q] (c : ℝ)
 /-- The subtrees off the path between `x` and `y`, regrouped as in Eq. 6: those off the path from
 `lca(x, y)` down to `x`, the subtree above `lca(x, y)` and those off the path down to `y`, for a
 function `g` of their leaf sets with `g ∅ = 0`. -/
-theorem sl_sum_pathForest (g : Finset S → ℝ) (hg : g ∅ = 0) (x y : S) :
+theorem sum_pathForest (g : Finset S → ℝ) (hg : g ∅ = 0) (x y : S) :
     ((t.pathForest x y).map g).sum =
       ∑ u ∈ offPath (t.lca x y ++ [false]) (t.addrOf x), g (t.leafSetAt u) +
         g (t.leafSetAbove (t.lca x y)) +
@@ -470,7 +470,7 @@ theorem main_siblings_iff (ht : t.leaves.Nodup) {x y : S} (hx : x ∈ t.leaves)
     obtain ⟨i, hwi, -⟩ := hpart w hw hwx hwy
     obtain ⟨j, hzj, -⟩ := hpart z hz hzx hzy
     obtain ⟨-, h1, h2, -⟩ := displays_trichotomy ht hx hy hw hz
-      (sl_card_four hxy hwx.symm hzx.symm hwy.symm hzy.symm hwz)
+      (card_insert_four hxy hwx.symm hzx.symm hwy.symm hzy.symm hwz)
     rcases lt_trichotomy i j with h | rfl | h
     · exact absurd ⟨hd, displays_swap_right.1 ((main_path ht hx hy hxy hwi hzj hwz).1 h)⟩ h1
     · exact ⟨_, List.getElem_mem i.2, hwi, hzj⟩
@@ -534,7 +534,7 @@ theorem main_bad_sum (ht : t.leaves.Nodup) {x y : S} (hx : x ∈ t.leaves) (hy :
   have hys : y ∈ t.leafSet := mem_leafSet.2 hy
   unfold bad
   simp only [Labelling.trivial, id_eq, mul_one]
-  rw [sl_sum_collapse hxs hys]
+  rw [sum_four_collapse hxs hys]
   · simp only [true_and]
     rw [Finset.sum_congr rfl fun z _ => Finset.sum_congr rfl fun w _ =>
         sl_ite_and_swap (P := z ≠ w) 1,
@@ -549,7 +549,7 @@ theorem main_bad_sum (ht : t.leaves.Nodup) {x y : S} (hx : x ∈ t.leaves) (hy :
 edges given a multilabeled gene tree"): for singletons `X, Y` labelling the leaves `x, y`,
 `B[X, Y]` is the total weight `∑_{z, w ∈ t_i : Z ≠ W} I(z) I(w)` of the pairs of leaves with
 distinct labels of one subtree `t_i` off the path between `x` and `y`. -/
-theorem sl_bad_eq_sum_pairWeight {L : Type*} [DecidableEq L] {ℓ : Labelling S L}
+theorem bad_eq_sum_pathForest {L : Type*} [DecidableEq L] {ℓ : Labelling S L}
     (hℓ : ℓ.IsValid) (ht : t.leaves.Nodup) {x y : S} (hx : x ∈ t.leaves) (hy : y ∈ t.leaves)
     (hxa : ℓ.isArt (ℓ.label x) = false) (hya : ℓ.isArt (ℓ.label y) = false) (hxy : x ≠ y) :
     bad ℓ t (ℓ.label x) (ℓ.label y) = ((t.pathForest x y).map fun F => pairWeight ℓ ∅ F).sum := by
@@ -577,10 +577,10 @@ theorem sl_bad_eq_sum_pairWeight {L : Type*} [DecidableEq L] {ℓ : Labelling S 
       exact ⟨rfl, rfl, hzw, fun h => hzx (hlx z h), fun h => hzy (hly z h),
         fun h => hwx (hlx w h), fun h => hwy (hly w h), hd⟩
   unfold bad
-  rw [sl_sum_collapse hxs hys]
+  rw [sum_four_collapse hxs hys]
   · rw [Finset.sum_congr rfl fun z hz => Finset.sum_congr rfl fun w hw => key z hz w hw,
       sl_sum_displays ht hx hy hxy _ fun z => by simp,
-      Finset.sum_congr rfl fun F _ => sl_sum_label_ne ℓ F, ← Finset.mul_sum,
+      Finset.sum_congr rfl fun F _ => sum_sum_label_ne ℓ F, ← Finset.mul_sum,
       ← List.sum_toFinset _ (sl_pathForest_nodup ht hx hy hxy)]
     ring
   · intro m n z w h
@@ -608,7 +608,7 @@ theorem main_good_from_bad (ht : t.leaves.Nodup) {x y : S} (hx : x ∈ t.leaves)
       have hzA : z ∈ t.leafSet \ {x, y} := by simp [hz, hzx, hzy]
       have hwA : w ∈ t.leafSet \ {x, y} := by simp [hw, hwx, hwy]
       obtain ⟨hor, h1, h2, -⟩ := displays_trichotomy ht hx hy (mem_leafSet.1 hz)
-        (mem_leafSet.1 hw) (sl_card_four hxy hzx.symm hwx.symm hzy.symm hwy.symm hzw)
+        (mem_leafSet.1 hw) (card_insert_four hxy hzx.symm hwx.symm hzy.symm hwy.symm hzw)
       by_cases hd : t.Displays x y z w
       · have hd1 : ¬ t.Displays x z y w := fun h => h1 ⟨hd, h⟩
         have hd2 : ¬ t.Displays x w y z := fun h => h2 ⟨hd, h⟩
@@ -628,12 +628,12 @@ theorem main_good_from_bad (ht : t.leaves.Nodup) {x y : S} (hx : x ∈ t.leaves)
   rw [eq_sub_iff_add_eq]
   unfold good bad
   simp only [Labelling.trivial, id_eq, mul_one]
-  rw [sl_sum_collapse hxs hys, sl_sum_collapse hxs hys]
+  rw [sum_four_collapse hxs hys, sum_four_collapse hxs hys]
   · simp only [true_and]
     rw [← add_div]
     simp only [← Finset.sum_add_distrib]
     rw [Finset.sum_congr rfl fun z hz => Finset.sum_congr rfl fun w hw => key z hz w hw,
-      sl_sum_pairs_one _ _ Finset.sdiff_subset, sl_sum_ne, hcard]
+      sum_sum_ite_mem _ _ Finset.sdiff_subset, sl_sum_ne, hcard]
     ring
   all_goals
     intro m n z w h
@@ -675,7 +675,7 @@ theorem equation6 (ht : t.leaves.Nodup) {x y : S} (hx : x ∈ t.leaves) (hy : y 
   have hL := equation9 ht hleft
   have hR := equation9 ht hyr
   simp only [leafCount] at hL hR
-  rw [main_bad_sum ht hx hy hxy, sl_sum_pathForest _ (by simp) x y, hL, hR, hA]
+  rw [main_bad_sum ht hx hy hxy, sum_pathForest _ (by simp) x y, hL, hR, hA]
   ring
 
 end TreeQmc

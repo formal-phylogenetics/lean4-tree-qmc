@@ -133,16 +133,16 @@ left subtree. -/
 private theorem cor_pathSum_false (g : Finset S → ℝ) (l r : GeneTree S) (v : List Bool) :
     (GeneTree.node l r).pathSum g (false :: v) = g r.leafSet + l.pathSum g v := by
   rw [pathSum, pathSum, List.length_cons, Finset.sum_range_succ', cor_offChild_zero, add_comm]
-  simp only [cor_offChild_succ, fdn_leafSetAt_node_false, Bool.not_false,
-    fdn_leafSetAt_node_true, leafSetAt_nil]
+  simp only [cor_offChild_succ, leafSetAt_node_false, Bool.not_false,
+    leafSetAt_node_true, leafSetAt_nil]
 
 /-- The prefix of a vertex of the right subtree of the root: `g[root.left]` and the prefix in the
 right subtree. -/
 private theorem cor_pathSum_true (g : Finset S → ℝ) (l r : GeneTree S) (v : List Bool) :
     (GeneTree.node l r).pathSum g (true :: v) = g l.leafSet + r.pathSum g v := by
   rw [pathSum, pathSum, List.length_cons, Finset.sum_range_succ', cor_offChild_zero, add_comm]
-  simp only [cor_offChild_succ, fdn_leafSetAt_node_true, Bool.not_true,
-    fdn_leafSetAt_node_false, leafSetAt_nil]
+  simp only [cor_offChild_succ, leafSetAt_node_true, Bool.not_true,
+    leafSetAt_node_false, leafSetAt_nil]
 
 /-- The preorder traversal from the value `acc` at the root: `acc` plus the sum of `g` over the
 subtrees off the path to `v` (Eq. 7, `p[v] = p[v.parent] + g[v.sibling]`, unrolled from the
@@ -245,7 +245,7 @@ private theorem cor_alg2Step (hℓ : ℓ.IsValid) (ht : t.leaves.Nodup) {v : Lis
         (prefixTable g t 0 (t.addrOf d') - prefixTable g t 0 (v ++ [b])) =
           t.pathSum g (t.addrOf d) - t.pathSum g (v ++ [b]) := by
     intro g b D d hD hd hdD
-    rw [cor_filter_label_eq_singleton hℓ hD hd hdD, Finset.sum_singleton,
+    rw [filter_label_eq_singleton hℓ hD hd hdD, Finset.sum_singleton,
       algorithm1_prefix g (hleaf d (mem_leafSet.1 (leafSetAt_subset t _ hd))),
       algorithm1_prefix g (hsome b)]
   have hg : gXY ℓ X Y = gXY ℓ Y X := funext fun s => by

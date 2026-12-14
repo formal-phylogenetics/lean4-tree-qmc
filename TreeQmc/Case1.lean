@@ -37,7 +37,7 @@ variable {ℓ} {t : GeneTree S}
 and `y`: `B[X, Y] = A[X, Y] + L[X, Y] + R[X, Y]` with `A[X, Y] = g₀[lca(x, y).above]`,
 `L[X, Y] = p₀[x] - p₀[lca(x, y).left]` and `R[X, Y] = p₀[y] - p₀[lca(x, y).right]`. The argument
 of Eq. 6 with the weights `I(z) I(w)`: `B[X, Y]` is the total weight of the pairs of leaves with
-distinct labels in the subtrees off the path between `x` and `y` (`sl_bad_eq_sum_pairWeight`),
+distinct labels in the subtrees off the path between `x` and `y` (`bad_eq_sum_pathForest`),
 regrouped into the subtree above `lca(x, y)` and those off the paths down to `x` and to `y`; the
 pairs of a subtree weigh `g₀` of its leaves (Lemma 1). -/
 theorem equation12 (hℓ : ℓ.IsValid) (ht : t.leaves.Nodup) {x y : S} (hx : x ∈ t.leaves)
@@ -52,8 +52,8 @@ theorem equation12 (hℓ : ℓ.IsValid) (ht : t.leaves.Nodup) {x y : S} (hx : x 
     cases b
     · exact hyb
     · exact absurd hxb (Finset.disjoint_left.1 (disjoint_leafSetAt_children ht _) hleft)
-  rw [sl_bad_eq_sum_pairWeight hℓ ht hx hy hxa hya hxy,
-    sl_sum_pathForest _ (by simp [pairWeight]) x y, p0, p0, p0, p0,
+  rw [bad_eq_sum_pathForest hℓ ht hx hy hxa hya hxy,
+    sum_pathForest _ (by simp [pairWeight]) x y, p0, p0, p0, p0,
     pathSum_sub_pathSum t (g0 ℓ) ((mem_leafSetAt_iff ht).1 hleft).2,
     pathSum_sub_pathSum t (g0 ℓ) ((mem_leafSetAt_iff ht).1 hyr).2]
   simp only [lemma1 hℓ]
@@ -102,7 +102,7 @@ theorem lemma2 (hℓ : ℓ.IsValid) (ht : t.leaves.Nodup) {x y : S} (hx : x ∈ 
       have hzA : z ∈ A := by simp [hA, hz, hzx', hzy']
       have hwA : w ∈ A := by simp [hA, hw, hwx', hwy']
       obtain ⟨hor, h1, h2, -⟩ := displays_trichotomy ht hx hy (mem_leafSet.1 hz)
-        (mem_leafSet.1 hw) (sl_card_four hxy hzx'.symm hwx'.symm hzy'.symm hwy'.symm hzw')
+        (mem_leafSet.1 hw) (card_insert_four hxy hzx'.symm hwx'.symm hzy'.symm hwy'.symm hzw')
       by_cases hd : t.Displays x y z w
       · have hd1 : ¬ t.Displays x z y w := fun h => h1 ⟨hd, h⟩
         have hd2 : ¬ t.Displays x w y z := fun h => h2 ⟨hd, h⟩
@@ -170,10 +170,10 @@ theorem lemma2 (hℓ : ℓ.IsValid) (ht : t.leaves.Nodup) {x y : S} (hx : x ∈ 
     rw [G2, G2, hart]
     exact Finset.sum_congr rfl fun D hD => by rw [hcnt D hD]
   unfold good bad
-  rw [sl_sum_collapse hxs hys, sl_sum_collapse hxs hys, ← add_div]
+  rw [sum_four_collapse hxs hys, sum_four_collapse hxs hys, ← add_div]
   · simp only [← Finset.sum_add_distrib, true_and]
     rw [Finset.sum_congr rfl fun z hz => Finset.sum_congr rfl fun w hw => key z hz w hw,
-      sl_sum_pairs_one _ A Finset.sdiff_subset, sl_sum_label_ne, lemma1 hℓ, g0, hc0, hG1, hG2]
+      sum_sum_ite_mem _ A Finset.sdiff_subset, sum_sum_label_ne, lemma1 hℓ, g0, hc0, hG1, hG2]
     ring
   all_goals
     intro m n z w h
