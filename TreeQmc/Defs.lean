@@ -7,7 +7,7 @@ public import Mathlib.Analysis.SpecialFunctions.Log.Base
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 public import Mathlib.Data.Fintype.Powerset
 public import Mathlib.Data.Nat.Log
-public import Mathlib.Data.Real.Basic
+public import Mathlib.Basic.Real.Basic
 
 /-! # The definitions of the Challenge
 

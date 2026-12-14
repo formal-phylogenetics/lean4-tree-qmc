@@ -7,7 +7,7 @@ public import Mathlib.Analysis.SpecialFunctions.Log.Base
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 public import Mathlib.Data.Fintype.Powerset
 public import Mathlib.Data.Nat.Log
-public import Mathlib.Data.Real.Basic
+public import Mathlib.Basic.Real.Basic
 
 /-! # TREE-QMC (Han, Molloy 2023): the statements of record
 
@@ -511,6 +511,8 @@ end
 
 -- END SHARED DEFINITIONS
 
+public section
+
 namespace TreeQmcChallenge
 
 open Finset TreeQmc
@@ -607,3 +609,5 @@ theorem fig6_bad : Model.bad (Labelling.trivial (Fin 18)) Model.fig6Tree 0 17 = 
   sorry
 
 end TreeQmcChallenge
+
+end
