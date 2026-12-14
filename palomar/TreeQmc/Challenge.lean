@@ -195,7 +195,8 @@ def outdegrees : RTree S → S → List ℕ
       if z ∈ (node cs).leaves then cs.length :: (cs.map fun c => outdegrees c z).flatten else []
 
 /-- **Eq. 5**: `I(z) = ∏_{v ∈ path(T_Z, z)} 1 / outdegree(v)`. -/
-def importance (T : RTree S) (z : S) : ℝ := ((T.outdegrees z).map fun d => ((d : ℝ))⁻¹).prod
+def importance (T : RTree S) (z : S) : ℝ :=
+  ((T.outdegrees z).map fun d : ℕ => ((d : ℝ))⁻¹).prod
 
 end RTree
 
