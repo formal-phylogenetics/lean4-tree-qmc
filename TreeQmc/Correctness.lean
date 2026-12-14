@@ -917,22 +917,9 @@ theorem lemma6 (hℓ : ℓ.IsValid) (ht : t.leaves.Nodup) {X Y : L} (hXY : X ≠
       pairWeight_insert_of_not_mem ℓ (cor_label_ne hℓ hXa hxX (Finset.notMem_erase x _)),
       pairWeight_singleton_eq_gY hℓ hYa, gY, hc0, hcnt Y (by rw [hxX]; exact hXY.symm), hG1, hG2]
     ring
-  · -- both singletons: `g₀` without the leaves `x` and `y`
-    obtain ⟨x, hx, hxX⟩ := hXs hXa
-    obtain ⟨y, hy, hyY⟩ := hYs hYa
-    have hxa : ℓ.isArt (ℓ.label x) = false := by rw [hxX]; exact hXa
-    have hya : ℓ.isArt (ℓ.label y) = false := by rw [hyY]; exact hYa
-    have hyx : y ∈ t.leafSet.erase x :=
-      Finset.mem_erase.2 ⟨fun e => hXY (hxX.symm.trans (by rw [← e, hyY])), hy⟩
-    obtain ⟨hc0, -, hG1, hG2⟩ := cor_erase_singleton (ℓ := ℓ) hx hxa
-    obtain ⟨hc0', -, hG1', hG2'⟩ := cor_erase_singleton (ℓ := ℓ) hyx hya
-    rw [hr, cor_cnt_singleton hℓ hXa hx hxX, cor_cnt_singleton hℓ hYa hy hyY,
-      ← cor_pairWeight_erase (E := {X, Y}) (s := t.leafSet) (y := x) (by simp [hxX]),
-      pairWeight_insert_of_not_mem ℓ (cor_label_ne hℓ hXa hxX (Finset.notMem_erase x _)),
-      ← cor_pairWeight_erase (E := {Y}) (s := t.leafSet.erase x) (y := y) (by simp [hyY]),
-      cor_pairWeight_singleton (cor_label_ne hℓ hYa hyY (Finset.notMem_erase y _)), lemma1 hℓ,
-      g0, hc0', hc0, hG1', hG1, hG2', hG2, show c0 ℓ t.leafSet - 1 - 1 = c0 ℓ t.leafSet - 2 by
-        omega]
-    ring
+  · -- both singletons: Lemma 2 ("see Lemma 2 for details")
+    obtain ⟨x, hx, rfl⟩ := hXs hXa
+    obtain ⟨y, hy, rfl⟩ := hYs hYa
+    exact lemma2 hℓ ht (mem_leafSet.1 hx) (mem_leafSet.1 hy) hXa hYa fun e => hXY (by rw [e])
 
 end TreeQmc

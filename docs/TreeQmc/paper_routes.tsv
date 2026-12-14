@@ -36,6 +36,9 @@ eq:5	definition	0
 main:eq5-example	example	1
 main:eq5-sum	claim	0
 main:n2-normalizes	claim	1	main:eq5-sum,eq:4
+# The hypothesis of no missing data that main:n2-normalizes needs (Han, Molloy 2025, weighted
+# TREE-QMC): a counterexample on Fig. 1's gene tree without the species 0.
+main:n2-normalizes-missing	example	0
 fig1:votes	example	0
 # "we provide an algorithm to build the (normalized) quartet graph directly from the input gene
 # trees": the graph of Eq. 13 is wQMC's for the weights of Eq. 3 (stated, not argued).
@@ -71,7 +74,9 @@ figS13:example	example	0
 figS14:example	example	0
 # Supplement, Sections 5.4-5.6.
 supp:alg1	claim	1	supp:eq:8,supp:eq:9
-supp:lem4	lemma	1	supp:lem1,supp:eq:4,supp:gXY,supp:eq:8,supp:eq:9
+# Lemma 4's proof also proves the recurrences (8) and (9) of the triplet counts, which Algorithm 1
+# computes (rows supp:eq:8, supp:eq:9, supp:alg1); the formulas of Eqs. 14-16 do not use them.
+supp:lem4	lemma	1	supp:lem1,supp:eq:4,supp:gXY
 supp:lem5	lemma	1	supp:lem4
 supp:thm4	theorem	1	supp:lem5
 supp:lem6	lemma	1	supp:lem2

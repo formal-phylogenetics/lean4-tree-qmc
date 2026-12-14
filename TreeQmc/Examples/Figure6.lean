@@ -15,7 +15,7 @@ path from `0` to `17` hang, in order, the subtrees `((1, 2), 3)`, `((4, 5), 6)`,
   `fig6_bad`: `B[0, 17] = C(3,2) + C(3,2) + C(2,2) + C(4,2) + C(3,2) + C(1,2) = 16`.
 * `fig6_ALR`: `A[0, 17] = 6` (Eq. 8), `L[0, 17] = p[0] - p[lca(0, 17).left] = 7` (Eq. 9),
   `R[0, 17] = p[17] - p[lca(0, 17).right] = 3` (Eq. 10), "Putting this all together gives
-  `B[0, 17] = 16` (Eq. 6)".
+  `B[0, 17] = 16` (Eq. 6)" (`fig6_eq6`).
 * `main_multilabel_example`: "if leaves 4 and 5 are both relabeled by artificial taxon `M`, the
   quartet on `0, 17|4, 5` corresponds to quartet `0, 17|M, M` [which] has no topological information
   and should not be counted. The other quartets `0, 17|4, 6` and `0, 17|5, 6` correspond to
@@ -95,6 +95,13 @@ theorem fig6_ALR :
     ex_prefixCount_eq (fig6Tree.addrOf 17) 41 (by decide),
     ex_prefixCount_eq (fig6Tree.lca 0 17 ++ [true]) 38 (by decide)]
   norm_num
+
+/-- `fig6:alr`: "Putting this all together gives `B[0, 17] = 16` (Eq. 6)": by Eq. 6,
+`B[0, 17] = A[0, 17] + L[0, 17] + R[0, 17] = 6 + 7 + 3`. -/
+theorem fig6_eq6 : bad (Labelling.trivial (Fin 18)) fig6Tree 0 17 = 6 + 7 + 3 := by
+  obtain ⟨hleft, hA, hL, hR⟩ := fig6_ALR
+  rw [equation6 (by decide) (by decide) (by decide) (by decide) hleft, hL, hR]
+  norm_num [hA]
 
 /-- The labels of the example of the Methods: the leaves `4` and `5` relabelled by an artificial
 taxon `M` (here `none`), every other species its own label, every importance value 1. -/

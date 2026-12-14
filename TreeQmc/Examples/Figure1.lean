@@ -185,7 +185,7 @@ private lemma ex_filter_missing (D : Fig1Label) :
     (fig1TreeMissing.leafSet.filter fun m => fig1Label m = D) = (ex_cls D).erase 0 := by
   cases D <;> decide
 
-/-- `main:n2-normalizes`, the hypothesis that no species is missing. On the gene tree of Fig. 1
+/-- `main:n2-normalizes-missing`: `main:n2-normalizes` needs every species in the gene tree. On the gene tree of Fig. 1
 without the species `0`, the importance values of the leaves labelled `Z` sum to `5/6`, and the three
 quartet trees on `{1, 2, Y, Z}` share `5/6` of a vote, not one: the importance values of Eq. 5,
 shared by all the gene trees, normalize the weights of a gene tree only when every species is one
