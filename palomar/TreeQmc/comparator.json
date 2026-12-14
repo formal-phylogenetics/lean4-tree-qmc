@@ -1,0 +1,26 @@
+{
+  "challenge_module": "TreeQmc.Challenge",
+  "solution_module": "TreeQmc.Solution",
+  "theorem_names": [
+    "TreeQmcChallenge.lemma1",
+    "TreeQmcChallenge.badEdge_quartetWeight",
+    "TreeQmcChallenge.goodEdge_quartetWeight",
+    "TreeQmcChallenge.one_vote",
+    "TreeQmcChallenge.equation6",
+    "TreeQmcChallenge.theorem4",
+    "TreeQmcChallenge.theorem5",
+    "TreeQmcChallenge.sum_importance",
+    "TreeQmcChallenge.eq5_example",
+    "TreeQmcChallenge.theorem1",
+    "TreeQmcChallenge.theorem2",
+    "TreeQmcChallenge.theorem3",
+    "TreeQmcChallenge.fig6_bad"
+  ],
+  "definition_names": [],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ],
+  "enable_nanoda": true
+}
