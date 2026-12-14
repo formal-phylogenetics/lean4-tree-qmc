@@ -23,7 +23,8 @@ What TREE-QMC's counting rests on (Han, Molloy 2023, Methods; Supplemental Mater
   displays the same quartets as the unrooted tree of its clusters
   (`displays_iff_displays_unroot`), which is binary (`isBinaryTree_unroot_clusters`). So an
   unrooted binary gene tree is represented by any of its rootings, as the paper does ("after
-  rooting `T` arbitrarily").
+  rooting `T` arbitrarily"), and every unrooted binary tree has one
+  (`exists_geneTree_of_isBinaryTree`).
 -/
 
 @[expose] public section
@@ -453,5 +454,12 @@ theorem displays_iff_displays_unroot [Fintype X] (hu : t.leafSet = univ)
   have hmem : ∀ x, x ∈ t.leaves := fun x => mem_leafSet.1 (hu ▸ Finset.mem_univ x)
   rw [displays_iff_geneTreeDisplays hab hac hae hbc hbe hce (hmem a) (hmem b) (hmem c) (hmem e),
     displays_unroot_quartetTree_iff]
+
+/-- **Every unrooted binary tree is the unrooted tree of a gene tree.** So the statements about gene
+trees with all the taxa, each once, cover every unrooted binary gene tree, given by any of its
+rootings. -/
+theorem exists_geneTree_of_isBinaryTree [Fintype X] {T : Finset (Finset X)} (hT : IsBinaryTree T) :
+    ∃ t : GeneTree X, t.leaves.Nodup ∧ t.leafSet = univ ∧ unroot t.clusters = T := by
+  sorry
 
 end Phylogenetics.GeneTree

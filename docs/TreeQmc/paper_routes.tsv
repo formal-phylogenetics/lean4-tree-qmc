@@ -20,6 +20,8 @@ main:conquer	claim	0
 # Supplement, Section 1.
 supp:quartet-cases	claim	0
 supp:discard	claim	1
+# Fig. S1: the input data are updated by relabelling either the gene trees or the deferred quartets.
+supp:deferred	claim	0
 # Methods, "TREE-QMC: quartet weight normalization", Fig. 1.
 eq:1	definition	0
 eq:2	definition	0
@@ -33,12 +35,14 @@ main:one-vote	claim	0
 eq:5	definition	0
 main:eq5-example	example	1
 main:eq5-sum	claim	0
+main:n2-normalizes	claim	1	main:eq5-sum,eq:4
 fig1:votes	example	0
 # "we provide an algorithm to build the (normalized) quartet graph directly from the input gene
 # trees": the graph of Eq. 13 is wQMC's for the weights of Eq. 3 (stated, not argued).
 main:direct	claim	0
 # Methods, "Idea behind efficient quartet graph construction", Fig. 6.
 main:good-from-bad	claim	0
+main:multilabel-example	example	0
 main:path	claim	0
 main:bad-sum	claim	1	main:path
 fig6:sum	example	1	main:bad-sum

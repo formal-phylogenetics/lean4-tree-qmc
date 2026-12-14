@@ -111,6 +111,13 @@ def QuartetTree.toLib {X : Type*} [DecidableEq X] (q : QuartetTree X) : Phylogen
 theorem separated_toLib {X : Type*} [DecidableEq X] (q : QuartetTree X) (a e : X) :
     Phylogenetics.Separated q.toLib a e ↔ Separated q a e := Iff.rfl
 
+theorem taxa_toLib {X : Type*} [DecidableEq X] (q : QuartetTree X) :
+    Phylogenetics.QuartetTree.taxa q.toLib = q.taxa := rfl
+
+/-- The quartet trees of the Challenge and of `Phylogenetics` correspond. -/
+def QuartetTree.equivLib {X : Type*} [DecidableEq X] : QuartetTree X ≃ Phylogenetics.QuartetTree X :=
+  ⟨QuartetTree.toLib, fun q => ⟨q.val, q.property⟩, fun _ => rfl, fun _ => rfl⟩
+
 theorem badEdge_eq {L : Type*} [Fintype L] [DecidableEq L] (w : Phylogenetics.QuartetTree L → ℝ)
     (X Y : L) : badEdge (fun q => w q.toLib) X Y = TreeQmc.badEdge w X Y := by
   sorry
@@ -151,6 +158,11 @@ theorem algorithm3_eq (t : GeneTree S) (B : L → L → ℝ) (X Y : L) :
 
 theorem graphCost_eq (Λ : Finset L) (t : GeneTree S) :
     graphCost ℓ Λ t = TreeQmc.graphCost ℓ Λ t.toGeneTree := by
+  sorry
+
+theorem sum_treesOn_quartetWeight [Fintype L] {k : ℕ} (ts : Fin k → GeneTree S) (q : Finset L) :
+    ∑ r ∈ univ.filter (fun r : QuartetTree L => r.taxa = q), quartetWeight ℓ ts r =
+      ∑ r ∈ treesOn q, TreeQmc.quartetWeight ℓ (fun i => (ts i).toGeneTree) r := by
   sorry
 
 end TreeQmc.Model

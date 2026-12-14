@@ -41,6 +41,19 @@ open Finset Real
 
 variable {s : ℕ}
 
+/-- The relaxation of Algorithm 4: `f(θ) = ½ G · cos T(θ)`, with `[cos T(θ)]_{ij} = cos(θ_i - θ_j)`. -/
+def relaxation (W : Fin s → Fin s → ℝ) (θ : Fin s → ℝ) : ℝ :=
+  (∑ i, ∑ j, W i j * Real.cos (θ i - θ j)) / 2
+
+/-- The cut associated with the angles `θ` and the angle `γ`: the vertices with `θ_i ∈ [γ, γ + π)`.
+For `γ = 0`, "the cut `C` is given by dividing the angles of `θ` into two groups: `[0, π)` and
+`[π, 2π)`". -/
+def angleCut (θ : Fin s → ℝ) (γ : ℝ) : Finset (Fin s) :=
+  univ.filter fun i => γ ≤ θ i ∧ θ i < γ + Real.pi
+
+/-- The weight of the cut `C`: the total weight of the edges between `C` and the other vertices. -/
+def cutWeight (W : Fin s → Fin s → ℝ) (C : Finset (Fin s)) : ℝ := ∑ i ∈ C, ∑ j ∈ Cᶜ, W i j
+
 /-- `supp:lem3`, the proof: "`∇f` has a closed form solution, which also can be evaluated in `O(s²)` time": for a symmetric
 `G`, `∂f/∂θ_k = -∑_j G_{kj} sin(θ_k - θ_j)`. -/
 theorem hasDerivAt_relaxation {W : Fin s → Fin s → ℝ} (hW : ∀ i j, W i j = W j i)

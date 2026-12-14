@@ -33,6 +33,9 @@ open Finset Phylogenetics GeneTree
 
 variable {S L : Type*} [DecidableEq S] [DecidableEq L] (ℓ : Labelling S L) (Λ : Finset L)
 
+/-- `a`: the number of singletons among the labels `Λ` of the subproblem. -/
+def numSingletons : ℕ := (Λ.filter fun D => ℓ.isArt D = false).card
+
 /-- The preprocessing phase of Theorem 1's proof, counted in table entries over the vertices of
 `t`: `c₀`, `g₀`, `p₀` (one each); `c_Y`, `g_Y`, `p_X`, `f_{Y,0}` (`b` each); `G₁`, `G₂` (`b` reads
 each); `g_{X,Y}`, `f_{Y,X}` (`b²` each). -/

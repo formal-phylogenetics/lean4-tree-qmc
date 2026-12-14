@@ -22,7 +22,8 @@ project, from `Phylogenetics` or from any other repository of the collection.
   uses as they are: the labels of a subproblem (`Labelling`), the counts and the modified binomial
   coefficients of Eq. 11 and of the Supplement (`c0`, `cnt`, `G1`, `G2`, `g0`, `gY`, `gXY`,
   `pairWeight`), the trees of Eq. 5 (`RTree`, `RTree.importance`), and the cost model of the
-  search for a cut (`alg4Cost`, `bisectionSteps`, `cutCost`).
+  search for a cut (`alg4Cost`, `bisectionSteps`, `cutCost`): the operations that the proofs of
+  Lemma 3 and Theorem 2 count.
 * In the namespace `TreeQmc.Model`, the definitions on gene trees: `Model.GeneTree`, a copy of
   `Phylogenetics.GeneTree` with the definitions of `Phylogenetics` that the statements use
   (`leaves`, `leafSet`, `clusters`, `restrict`, `Displays`, `QuartetTree`, `Separated`), and the
@@ -77,8 +78,8 @@ def c0 (s : Finset S) : ℕ := (s.filter fun m => ℓ.isArt (ℓ.label m) = fals
 
 /-- `c_D[v]` for the species `s` below (or above) a vertex: the sum of the importance values of the
 species of `s` labelled `D` (Methods: "we set `c_D[v]` to be the sum of the importance values of
-the leaves below `v` that are labeled by `D`"). For a singleton `D` this is `1` or `0`; with every
-importance value 1 it is the number of species of `s` labelled `D`. -/
+the leaves below `v` that are labeled by `D`"). For a singleton `D` of a valid labelling this is `1`
+or `0`; with every importance value 1 it is the number of species of `s` labelled `D`. -/
 def cnt (D : L) (s : Finset S) : ℝ := ∑ m ∈ s with ℓ.label m = D, ℓ.imp m
 
 /-- `A(v)`: the artificial taxa that label a species of `s`. -/
@@ -90,7 +91,7 @@ def G1 (s : Finset S) : ℝ := ∑ D ∈ artIn ℓ s, cnt ℓ D s
 /-- `G₂[v] = ∑_{D ∈ A(v)} c_D[v]²`. -/
 def G2 (s : Finset S) : ℝ := ∑ D ∈ artIn ℓ s, cnt ℓ D s ^ 2
 
-/-- **Eq. 11**, the modified binomial coefficient
+/-- **Eq. 11** (`eq:11`), the modified binomial coefficient
 `g₀[v] = C(c₀[v], 2) + c₀[v] G₁[v] + (G₁[v]² - G₂[v]) / 2`. -/
 def g0 (s : Finset S) : ℝ :=
   ((c0 ℓ s).choose 2 : ℝ) + c0 ℓ s * G1 ℓ s + (G1 ℓ s ^ 2 - G2 ℓ s) / 2
@@ -115,9 +116,6 @@ double sum counts each twice. -/
 def pairWeight (E : Finset L) (s : Finset S) : ℝ :=
   (∑ z ∈ s, ∑ w ∈ s,
     if ℓ.label z ≠ ℓ.label w ∧ ℓ.label z ∉ E ∧ ℓ.label w ∉ E then ℓ.imp z * ℓ.imp w else 0) / 2
-
-/-- `a`: the number of singletons among the labels `Λ` of the subproblem. -/
-def numSingletons (Λ : Finset L) : ℕ := (Λ.filter fun D => ℓ.isArt D = false).card
 
 /-- `b`: the number of artificial taxa among the labels `Λ` of the subproblem. -/
 def numArtificial (Λ : Finset L) : ℕ := (Λ.filter fun D => ℓ.isArt D = true).card
@@ -157,7 +155,7 @@ def outdegrees : RTree S → S → List ℕ
   | node cs, z =>
       if z ∈ (node cs).leaves then cs.length :: (cs.map fun c => outdegrees c z).flatten else []
 
-/-- **Eq. 5**: `I(z) = ∏_{v ∈ path(T_Z, z)} 1 / outdegree(v)`. -/
+/-- **Eq. 5** (`eq:5`): `I(z) = ∏_{v ∈ path(T_Z, z)} 1 / outdegree(v)`. -/
 def importance (T : RTree S) (z : S) : ℝ :=
   ((T.outdegrees z).map fun d : ℕ => ((d : ℝ))⁻¹).prod
 
@@ -167,26 +165,7 @@ end RTree
 def exampleTZ : RTree (Fin 11) :=
   .node [.leaf 6, .leaf 7, .node [.leaf 0, .leaf 9]]
 
-/-! ## Seeking a cut: Algorithm 4 and the search for `α` -/
-
-section Cut
-
-variable {s : ℕ}
-
-/-- The relaxation of Algorithm 4: `f(θ) = ½ G · cos T(θ)`, with `[cos T(θ)]_{ij} = cos(θ_i - θ_j)`. -/
-def relaxation (W : Fin s → Fin s → ℝ) (θ : Fin s → ℝ) : ℝ :=
-  (∑ i, ∑ j, W i j * Real.cos (θ i - θ j)) / 2
-
-/-- The cut associated with the angles `θ` and the angle `γ`: the vertices with `θ_i ∈ [γ, γ + π)`.
-For `γ = 0`, "the cut `C` is given by dividing the angles of `θ` into two groups: `[0, π)` and
-`[π, 2π)`". -/
-def angleCut (θ : Fin s → ℝ) (γ : ℝ) : Finset (Fin s) :=
-  univ.filter fun i => γ ≤ θ i ∧ θ i < γ + Real.pi
-
-/-- The weight of the cut `C`: the total weight of the edges between `C` and the other vertices. -/
-def cutWeight (W : Fin s → Fin s → ℝ) (C : Finset (Fin s)) : ℝ := ∑ i ∈ C, ∑ j ∈ Cᶜ, W i j
-
-end Cut
+/-! ## Seeking a cut: the cost of the search for `α` -/
 
 /-- The comparisons of merge sort on `s` numbers, at most `s ⌈log₂ s⌉`: "sorting the elements of `θ`,
 which if can done with a reasonable method takes `O(s log s)` time". -/
@@ -270,8 +249,10 @@ def restrict (S : Finset X) : GeneTree X → Option (GeneTree X)
       | some l', none => some l'
       | none, r' => r'
 
-/-- The gene tree displays the quartet `ab|ce`: its restriction to `{a, b, c, e}` has these four
-taxa at its leaves, and `{a, b}` or `{c, e}` is a cluster of it. -/
+/-- The gene tree displays the quartet `ab|ce`: its restriction to `{a, b, c, e}` has these taxa at
+its leaves, and `{a, b}` or `{c, e}` is a cluster of it. The four taxa are not required to be
+distinct (a gene tree displays `a, a | c, e` whenever `{a}` is a cluster); the definitions below
+use it on four distinct taxa. -/
 def Displays (t : GeneTree X) (a b c e : X) : Prop :=
   ∃ q, t.restrict {a, b, c, e} = some q ∧ q.leafSet = {a, b, c, e} ∧
     ({a, b} ∈ q.clusters ∨ {c, e} ∈ q.clusters)
@@ -346,7 +327,7 @@ def quartetWeight {k : ℕ} (ts : Fin k → GeneTree S) (q : QuartetTree L) : �
         (ts i).Displays m n o p
       then ℓ.imp m * ℓ.imp n * ℓ.imp o * ℓ.imp p else 0) / 8
 
-/-- `B[X, Y]` for the gene tree `t` (Eq. 13): the total weight `I(m) I(n) I(z) I(w)` of the quartets
+/-- `B[X, Y]` for the gene tree `t` (`eq:13`, Eq. 13): the total weight `I(m) I(n) I(z) I(w)` of the quartets
 `m, n | z, w` displayed by `t` with `m` labelled `X`, `n` labelled `Y`, and `z, w` labelled by two
 distinct labels other than `X, Y`. The pairs `{z, w}` are unordered: the double sum counts each
 twice. -/
