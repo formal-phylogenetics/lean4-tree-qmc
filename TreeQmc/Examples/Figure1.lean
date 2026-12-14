@@ -73,6 +73,68 @@ def fig1N2 : Labelling (Fin 11) Fig1Label :=
     | .Z => exampleTZ.importance m
     | _ => 1⟩
 
+/-- The species of each label of the subproblem. -/
+private def ex_cls : Fig1Label → Finset (Fin 11)
+  | .s1 => {1} | .s2 => {2} | .s8 => {8} | .s10 => {10} | .Y => {3, 4, 5} | .Z => {0, 6, 7, 9}
+
+/-- The leaves of `fig1Tree` labelled `D` are the species of `D`. -/
+private lemma ex_filter_eq (D : Fig1Label) :
+    (fig1Tree.leafSet.filter fun m => fig1Label m = D) = ex_cls D := by
+  cases D <;> decide
+
+/-- Eq. 3 on `fig1Tree`, as a sum over the species of each label. -/
+private lemma ex_f_eq (ℓ : Labelling (Fin 11) Fig1Label) (hℓ : ℓ.label = fig1Label)
+    (M N O P : Fig1Label) :
+    f ℓ fig1Tree M N O P = ∑ m ∈ ex_cls M, ∑ n ∈ ex_cls N, ∑ o ∈ ex_cls O, ∑ p ∈ ex_cls P,
+      ℓ.imp m * ℓ.imp n * ℓ.imp o * ℓ.imp p * if fig1Tree.Displays m n o p then 1 else 0 := by
+  obtain ⟨lab, art, imp⟩ := ℓ
+  simp only at hℓ
+  subst hℓ
+  simp only [f, ex_filter_eq]
+
+/-- The number of quartets `m, n | o, p` displayed by `fig1Tree` with `m, n, o, p` labelled
+`M, N, O, P`. -/
+private def ex_f0N (M N O P : Fig1Label) : ℕ :=
+  ∑ m ∈ ex_cls M, ∑ n ∈ ex_cls N, ∑ o ∈ ex_cls O, ∑ p ∈ ex_cls P,
+    if fig1Tree.Displays m n o p then 1 else 0
+
+/-- Eq. 1 on `fig1Tree` counts the displayed quartets. -/
+private lemma ex_f0_eq (ℓ : Labelling (Fin 11) Fig1Label) (hℓ : ℓ.label = fig1Label)
+    (M N O P : Fig1Label) : f0 ℓ fig1Tree M N O P = ex_f0N M N O P := by
+  obtain ⟨lab, art, imp⟩ := ℓ
+  simp only at hℓ
+  subst hℓ
+  simp only [f0, ex_filter_eq, ex_f0N, Nat.cast_sum, Nat.cast_ite, Nat.cast_one, Nat.cast_zero]
+
+/-- Without normalization, Eq. 3 counts the displayed quartets. -/
+private lemma ex_fN0_eq (M N O P : Fig1Label) : f fig1N0 fig1Tree M N O P = ex_f0N M N O P := by
+  rw [ex_f_eq fig1N0 rfl]
+  have h1 : ∀ m, fig1N0.imp m = 1 := fun _ => rfl
+  simp only [h1, one_mul, ex_f0N, Nat.cast_sum, Nat.cast_ite, Nat.cast_one, Nat.cast_zero]
+
+/-- The number of species with the label of `m`: three for `Y`, four for `Z`, one for a
+singleton. -/
+private lemma ex_card (m : Fin 11) : (univ.filter fun n => fig1Label n = fig1Label m).card =
+    if fig1Label m = .Y then 3 else if fig1Label m = .Z then 4 else 1 := by
+  revert m; decide
+
+/-- The importance values of the uniform normalization. -/
+private lemma ex_imp1 : fig1N1.imp 0 = 1 / 4 ∧ fig1N1.imp 1 = 1 ∧ fig1N1.imp 2 = 1 ∧
+    fig1N1.imp 3 = 1 / 3 ∧ fig1N1.imp 4 = 1 / 3 ∧ fig1N1.imp 5 = 1 / 3 ∧ fig1N1.imp 6 = 1 / 4 ∧
+    fig1N1.imp 7 = 1 / 4 ∧ fig1N1.imp 8 = 1 ∧ fig1N1.imp 9 = 1 / 4 ∧ fig1N1.imp 10 = 1 := by
+  simp +decide [fig1N1, ex_card]
+
+/-- The importance values of the nonuniform normalization: `1/3` for each species of `Y` and for
+`6, 7`, `1/6` for `0, 9`. -/
+private lemma ex_imp2 : fig1N2.imp 0 = 1 / 6 ∧ fig1N2.imp 1 = 1 ∧ fig1N2.imp 2 = 1 ∧
+    fig1N2.imp 3 = 1 / 3 ∧ fig1N2.imp 4 = 1 / 3 ∧ fig1N2.imp 5 = 1 / 3 ∧ fig1N2.imp 6 = 1 / 3 ∧
+    fig1N2.imp 7 = 1 / 3 ∧ fig1N2.imp 8 = 1 ∧ fig1N2.imp 9 = 1 / 6 ∧ fig1N2.imp 10 = 1 := by
+  obtain ⟨h6, h7, h0, h9⟩ := main_eq5_example
+  have hY : ∀ y : Fin 11, y = 3 ∨ y = 4 ∨ y = 5 → exampleTY.importance y = 1 / 3 := by
+    rintro y (rfl | rfl | rfl) <;>
+      simp [exampleTY, RTree.importance, RTree.outdegrees, RTree.leaves]
+  exact ⟨h0, rfl, rfl, hY 3 (by simp), hY 4 (by simp), hY 5 (by simp), h6, h7, rfl, h9, rfl⟩
+
 /-- **Fig. 1**, the table (`fig1:votes`). -/
 theorem fig1_table :
     (f fig1N0 fig1Tree .s1 .s2 .s8 .s10 = 0 ∧ f fig1N1 fig1Tree .s1 .s2 .s8 .s10 = 0 ∧
@@ -87,13 +149,18 @@ theorem fig1_table :
       f fig1N2 fig1Tree .s1 .Z .s2 .Y = 2 / 3) ∧
     (f fig1N0 fig1Tree .s1 .Y .s2 .Z = 6 ∧ f fig1N1 fig1Tree .s1 .Y .s2 .Z = 1 / 2 ∧
       f fig1N2 fig1Tree .s1 .Y .s2 .Z = 1 / 3) := by
-  sorry
+  refine ⟨⟨?_, ?_, ?_⟩, ⟨?_, ?_, ?_⟩, ⟨?_, ?_, ?_⟩, ⟨?_, ?_, ?_⟩, ⟨?_, ?_, ?_⟩, ⟨?_, ?_, ?_⟩⟩
+  all_goals first
+    | (rw [ex_fN0_eq]; norm_cast)
+    | (simp only [ex_f_eq fig1N1 rfl, ex_f_eq fig1N2 rfl]
+       norm_num +decide [ex_cls, Finset.sum_insert, ex_imp1, ex_imp2])
 
 /-- `fig1:votes`, the caption: "quartet `1, Y|2, Z` gets six votes by taking either species 5, 3, or 4 for label
 `Y` and either species 0 or 9 for label `Z`". -/
 theorem fig1_caption_votes (y z : Fin 11) (hy : fig1Label y = .Y) (hz : fig1Label z = .Z) :
     fig1Tree.Displays 1 y 2 z ↔ z = 0 ∨ z = 9 := by
-  sorry
+  revert y z
+  decide
 
 /-- `fig1:votes`, the caption: "In the uniform normalization scheme (column n1), we simply divide column n0 by
 the total number of votes cast in the unnormalized case": twelve votes on `{1, 2, Y, Z}` and one on
@@ -103,6 +170,7 @@ theorem fig1_votes_cast :
         f0 fig1N0 fig1Tree .s1 .Y .s2 .Z = 12 ∧
       f0 fig1N0 fig1Tree .s1 .s2 .s8 .s10 + f0 fig1N0 fig1Tree .s1 .s8 .s2 .s10 +
         f0 fig1N0 fig1Tree .s1 .s10 .s2 .s8 = 1 := by
-  sorry
+  simp only [ex_f0_eq fig1N0 rfl]
+  norm_cast
 
 end TreeQmc
