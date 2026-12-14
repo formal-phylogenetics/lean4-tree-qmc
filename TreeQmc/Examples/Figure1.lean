@@ -173,4 +173,36 @@ theorem fig1_votes_cast :
   simp only [ex_f0_eq fig1N0 rfl]
   norm_cast
 
+/-- The gene tree of Fig. 1 without the species `0`: a gene tree with a missing species. -/
+def fig1TreeMissing : GeneTree (Fin 11) :=
+  .node (.node (.leaf 1) (.leaf 10))
+    (.node (.node (.leaf 7) (.leaf 6))
+      (.node (.node (.leaf 5) (.leaf 3))
+        (.node (.leaf 4) (.node (.leaf 9) (.node (.leaf 2) (.leaf 8))))))
+
+/-- The leaves of `fig1TreeMissing` labelled `D`: those of `fig1Tree` but `0`. -/
+private lemma ex_filter_missing (D : Fig1Label) :
+    (fig1TreeMissing.leafSet.filter fun m => fig1Label m = D) = (ex_cls D).erase 0 := by
+  cases D <;> decide
+
+/-- `main:n2-normalizes`, the hypothesis that no species is missing. On the gene tree of Fig. 1
+without the species `0`, the importance values of the leaves labelled `Z` sum to `5/6`, and the three
+quartet trees on `{1, 2, Y, Z}` share `5/6` of a vote, not one: the importance values of Eq. 5,
+shared by all the gene trees, normalize the weights of a gene tree only when every species is one
+of its leaves. (Han, Molloy 2025, *Improved robustness to gene tree incompleteness, estimation
+errors, and systematic homology errors with weighted TREE-QMC*, Syst. Biol., recompute the values for
+each gene tree.) -/
+theorem fig1_missing_not_normalized :
+    ∑ m ∈ fig1TreeMissing.leafSet with fig1Label m = .Z, fig1N2.imp m = 5 / 6 ∧
+      f fig1N2 fig1TreeMissing .s1 .s2 .Z .Y + f fig1N2 fig1TreeMissing .s1 .Z .s2 .Y +
+        f fig1N2 fig1TreeMissing .s1 .Y .s2 .Z = 5 / 6 := by
+  obtain ⟨h0, -, -, h3, h4, h5, h6, h7, -, h9, -⟩ := ex_imp2
+  have hlab : fig1N2.label = fig1Label := rfl
+  refine ⟨?_, ?_⟩
+  · rw [ex_filter_missing]
+    norm_num +decide [ex_cls, Finset.sum_insert, h6, h7, h9]
+  · simp only [f, hlab, ex_filter_missing]
+    norm_num +decide [ex_cls, Finset.sum_insert, h3, h4, h5, h6, h7, h9,
+      show fig1N2.imp 1 = 1 from rfl, show fig1N2.imp 2 = 1 from rfl]
+
 end TreeQmc
