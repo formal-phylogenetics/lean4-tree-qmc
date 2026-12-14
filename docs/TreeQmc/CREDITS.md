@@ -56,3 +56,12 @@ completed the report (a1ecfcd, 2026-12-13 22:48 UTC-8):
 - model calls: Claude Opus 5.5, 450 in the main session and 1,289 in the sub-agents.
 
 The figures count only the work recorded in the transcript; the maintainer's time is not counted.
+
+## The framework of Quartet MaxCut in the root library (2026-12-14)
+
+The quartet graph of QMC and wQMC and the divide-and-conquer framework of the supplement's Section 1,
+first written in this repository ([`TreeQmc/QuartetGraph.lean`](../../TreeQmc/QuartetGraph.lean), [`TreeQmc/Framework.lean`](../../TreeQmc/Framework.lean)), went up to
+the root library lean4-phylogenetics in its version 0.8.0, in the namespace
+`Phylogenetics.Amalgamation`. This repository uses the root's declarations, and its own names for
+them are deprecated aliases. A Claude Code session with Claude Opus 5.5 made the switch and checked
+with the skill's statement diff that no statement of the Challenge or the Solution changed.

@@ -2,6 +2,7 @@ module
 
 public import TreeQmc.Labels
 public import TreeQmc.Foundations.Quartets
+public import Phylogenetics.Tree.Amalgamation.Graph
 import TreeQmc.Importance
 
 /-!
@@ -10,10 +11,16 @@ import TreeQmc.Importance
 Han, Molloy 2023, Methods: "Review of wQMC", "TREE-QMC: quartet weight normalization",
 "Normalizing quartet weights while computing the bad edges".
 
-**wQMC's quartet graph.** For weights `w` on the quartet trees on the labels, each quartet tree
-`A, B | C, D` adds its weight to the bad edges `(A, B)`, `(C, D)` and to the good edges `(A, C)`,
-`(A, D)`, `(B, C)`, `(B, D)`: `badEdge w`, `goodEdge w`. A cut between a set `E` of labels and the
-rest has the objective `∑_{(X, Y) ∈ C} (G[X, Y] - α B[X, Y])`: `cutObjective`.
+**wQMC's quartet graph** is the root library's, in the namespace `Phylogenetics.Amalgamation`
+(`Phylogenetics/Tree/Amalgamation/Graph.lean`). For weights `w` on the quartet trees on the labels,
+each quartet tree `A, B | C, D` adds its weight to the bad edges `(A, B)`, `(C, D)` and to the good
+edges `(A, C)`, `(A, D)`, `(B, C)`, `(B, D)`: `badEdge w`, `goodEdge w`, and
+`badEdge_goodEdge_single` (`main:wqmc-graph`). A cut between a set `E` of labels and the rest has
+the objective `∑_{(X, Y) ∈ C} (G[X, Y] - α B[X, Y])`: `cutObjective`. "There are three possible
+quartet trees given by their one nontrivial bipartition" (`main:three-quartets`) is
+`Phylogenetics.card_treesOn`. The names `TreeQmc.badEdge`, `TreeQmc.goodEdge`,
+`TreeQmc.cutObjective`, `TreeQmc.badEdge_goodEdge_single` and `TreeQmc.main_three_quartets`, at the
+end of this file, are deprecated aliases of these.
 
 **The weights of TREE-QMC.** For a gene tree `t` whose leaves are species, relabelled by a
 `Labelling`: `f0` (Eq. 1), `f1` (Eq. 2) and `f` (Eq. 3), the weights of a quartet `M, N | O, P` on
@@ -84,59 +91,6 @@ private lemma qg_isQuartetTree_iff {a b c d : L} :
     exact ⟨hab, hdis.1.1, hdis.1.2, hdis.2.1, hdis.2.2, hcd⟩
   · rintro ⟨hab, hac, had, hbc, hbd, hcd⟩
     exact (quartetTree a b c d (qg_card_four hab hac had hbc hbd hcd)).property
-
-/-! ### wQMC's quartet graph -/
-
-section Graph
-
-variable [Fintype L]
-
-/-- The weight of the bad edge `(X, Y)` of wQMC's quartet graph for the weighted quartet trees
-`w`: the total weight of the quartet trees in which `X, Y` form a cherry (Methods, "Review of
-wQMC"). -/
-def badEdge (w : QuartetTree L → ℝ) (X Y : L) : ℝ :=
-  ∑ q, if ({X, Y} : Finset L) ∈ q.val then w q else 0
-
-open scoped Classical in
-/-- The weight of the good edge `(X, Y)` of wQMC's quartet graph: the total weight of the quartet
-trees in which `X` and `Y` are in different cherries. -/
-def goodEdge (w : QuartetTree L → ℝ) (X Y : L) : ℝ :=
-  ∑ q, if Separated q X Y then w q else 0
-
-/-- The objective of wQMC for the cut between the labels `E` and the others:
-`∑_{(X, Y) ∈ C} (G[X, Y] - α B[X, Y])`. -/
-def cutObjective (G B : L → L → ℝ) (α : ℝ) (E : Finset L) : ℝ :=
-  ∑ X ∈ E, ∑ Y ∈ Eᶜ, (G X Y - α * B X Y)
-
-open scoped Classical in
-/-- `main:wqmc-graph`: a quartet tree `A, B | C, D` of weight `1` (and every other of weight `0`)
-adds `1` to the bad edges `(A, B)`, `(C, D)` and to the four good edges `(A, C)`, `(A, D)`,
-`(B, C)`, `(B, D)`, and nothing to the other edges. -/
-theorem badEdge_goodEdge_single {A B C D : L} (h4 : ({A, B, C, D} : Finset L).card = 4) (X Y : L) :
-    badEdge (fun q => if q = quartetTree A B C D h4 then 1 else 0) X Y =
-        (if ({X, Y} : Finset L) = {A, B} ∨ ({X, Y} : Finset L) = {C, D} then 1 else 0) ∧
-      goodEdge (fun q => if q = quartetTree A B C D h4 then 1 else 0) X Y =
-        (if (X ∈ ({A, B} : Finset L) ∧ Y ∈ ({C, D} : Finset L)) ∨
-            (X ∈ ({C, D} : Finset L) ∧ Y ∈ ({A, B} : Finset L)) then 1 else 0) := by
-  obtain ⟨hAB, hAC, hAD, hBC, hBD, hCD⟩ := ne_of_card_four h4
-  constructor
-  · unfold badEdge
-    rw [Finset.sum_eq_single (quartetTree A B C D h4) (fun q _ hq => by simp [hq])
-      (fun h => absurd (Finset.mem_univ _) h)]
-    simp
-  · unfold goodEdge
-    rw [Finset.sum_eq_single (quartetTree A B C D h4) (fun q _ hq => by simp [hq])
-      (fun h => absurd (Finset.mem_univ _) h)]
-    simp only [ite_true, Separated, quartetTree_taxa, quartetTree_val]
-    simp only [Finset.mem_insert, Finset.mem_singleton, forall_eq_or_imp, forall_eq]
-    grind
-
-/-- `main:three-quartets`: "It is easy to see that there are three possible quartet trees given by
-their one nontrivial bipartition". -/
-theorem main_three_quartets {q : Finset L} (hq : q.card = 4) : (treesOn q).card = 3 :=
-  card_treesOn hq
-
-end Graph
 
 /-! ### The weights of quartets on labels, from gene trees -/
 
@@ -549,9 +503,9 @@ TREE-QMC's `B[X, Y]` is the bad edge of wQMC's quartet graph for the quartet wei
 trees". -/
 theorem badEdge_quartetWeight [Fintype L] {k : ℕ} (ts : Fin k → GeneTree S) {X Y : L}
     (hXY : X ≠ Y) :
-    badEdge (quartetWeight ℓ ts) X Y = ∑ i, bad ℓ (ts i) X Y := by
+    Amalgamation.badEdge (quartetWeight ℓ ts) X Y = ∑ i, bad ℓ (ts i) X Y := by
   have h := qg_sum_quartetWeight ℓ ts fun P => ({X, Y} : Finset L) ∈ P
-  unfold badEdge
+  unfold Amalgamation.badEdge
   rw [h]
   have e : ∀ i, qg_Phi ℓ (ts i) (fun a b c d =>
       if (a ≠ b ∧ a ≠ c ∧ a ≠ d ∧ b ≠ c ∧ b ≠ d ∧ c ≠ d) ∧
@@ -568,10 +522,10 @@ theorem badEdge_quartetWeight [Fintype L] {k : ℕ} (ts : Fin k → GeneTree S) 
 /-- **The quartet graph from the gene trees** (`main:direct`), for the good edges. -/
 theorem goodEdge_quartetWeight [Fintype L] {k : ℕ} (ts : Fin k → GeneTree S)
     (hts : ∀ i, (ts i).leaves.Nodup) {X Y : L} (hXY : X ≠ Y) :
-    goodEdge (quartetWeight ℓ ts) X Y = ∑ i, good ℓ (ts i) X Y := by
+    Amalgamation.goodEdge (quartetWeight ℓ ts) X Y = ∑ i, good ℓ (ts i) X Y := by
   have h := qg_sum_quartetWeight ℓ ts fun P =>
     X ∈ P.sup id ∧ Y ∈ P.sup id ∧ ∀ B ∈ P, ¬ (X ∈ B ∧ Y ∈ B)
-  unfold goodEdge
+  unfold Amalgamation.goodEdge
   refine ((Finset.sum_congr rfl fun q _ => ?_).trans h).trans ?_
   · congr 1
   have e : ∀ i, qg_Phi ℓ (ts i) (fun a b c d =>
@@ -882,3 +836,20 @@ theorem supp_deferred (E : Finset S) (t : GeneTree S) {A B C D : S} (hA : A ∈ 
       fun p hp hpx => absurd (Finset.mem_filter.1 hp).2 hpx
 
 end TreeQmc
+
+/-! ### Deprecated aliases of the root library's quartet graph -/
+
+@[deprecated (since := "2026-12-14")]
+alias TreeQmc.badEdge := Phylogenetics.Amalgamation.badEdge
+
+@[deprecated (since := "2026-12-14")]
+alias TreeQmc.goodEdge := Phylogenetics.Amalgamation.goodEdge
+
+@[deprecated (since := "2026-12-14")]
+alias TreeQmc.cutObjective := Phylogenetics.Amalgamation.cutObjective
+
+@[deprecated (since := "2026-12-14")]
+alias TreeQmc.badEdge_goodEdge_single := Phylogenetics.Amalgamation.badEdge_goodEdge_single
+
+@[deprecated (since := "2026-12-14")]
+alias TreeQmc.main_three_quartets := Phylogenetics.card_treesOn

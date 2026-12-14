@@ -36,7 +36,7 @@ collection rooted at [lean4-phylogenetics](https://github.com/formal-phylogeneti
 | Supplement, Sections 5.2-5.3 and 5.6 (Eqs. 3-12, Lemmas 4-6) | Proved, Lemma 4 with Eqs. 15-16 corrected (E6) |
 | Algorithms 1-3, Theorems 4-5 | Proved for the algorithms as intended (E3-E5) |
 | Running times (Theorems 1-3, Lemma 3) | Proved, as counts of the operations that the proofs count |
-| The divide-and-conquer framework (Supplement, Section 1) | Proved |
+| The divide-and-conquer framework (Supplement, Section 1) | Proved, in lean4-phylogenetics |
 | Figs. S13 and S14 | Proved, with `p_Z[v.right] = 18` where 19 is printed (E2) |
 | The evaluation criteria (RF error, quartet score) | Proved |
 | Simulations and empirical analyses | Not mathematical claims |
@@ -49,9 +49,9 @@ The theorems marked ✓ are compared with their statements in the Challenge
 | Paper | Lean | Statement |
 | --- | --- | --- |
 | Lemma 1 ✓ | [`TreeQmc.lemma1`](TreeQmc/Labels.lean#L208) | The total weight `I(z) I(w)` of the pairs of species with distinct labels is the modified binomial coefficient `g₀ = C(c₀, 2) + c₀ G₁ + (G₁² − G₂)/2`. |
-| The graph from gene trees ✓ | [`TreeQmc.badEdge_quartetWeight`](TreeQmc/QuartetGraph.lean#L550), [`TreeQmc.goodEdge_quartetWeight`](TreeQmc/QuartetGraph.lean#L569) | Summed over the gene trees, TREE-QMC's `B[X, Y]` and `G[X, Y]` are the bad and good edges of wQMC's quartet graph for the weights of Eq. 3. |
-| Normalization ✓ | [`TreeQmc.quartetWeight_treesOn`](TreeQmc/QuartetGraph.lean#L742), [`TreeQmc.main_one_vote`](TreeQmc/QuartetGraph.lean#L731) | With the importance values of each label summing to 1, each gene tree casts one vote on each set of four labels, split over the three quartet trees. |
-| Eq. 5 ✓ | [`TreeQmc.RTree.sum_importance`](TreeQmc/Importance.lean#L79), [`TreeQmc.main_n2_normalizes`](TreeQmc/QuartetGraph.lean#L796) | The nonuniform importance values sum to 1 over each artificial taxon, and so normalize the weights. |
+| The graph from gene trees ✓ | [`TreeQmc.badEdge_quartetWeight`](TreeQmc/QuartetGraph.lean#L504), [`TreeQmc.goodEdge_quartetWeight`](TreeQmc/QuartetGraph.lean#L523) | Summed over the gene trees, TREE-QMC's `B[X, Y]` and `G[X, Y]` are the bad and good edges of wQMC's quartet graph for the weights of Eq. 3. |
+| Normalization ✓ | [`TreeQmc.quartetWeight_treesOn`](TreeQmc/QuartetGraph.lean#L696), [`TreeQmc.main_one_vote`](TreeQmc/QuartetGraph.lean#L685) | With the importance values of each label summing to 1, each gene tree casts one vote on each set of four labels, split over the three quartet trees. |
+| Eq. 5 ✓ | [`TreeQmc.RTree.sum_importance`](TreeQmc/Importance.lean#L79), [`TreeQmc.main_n2_normalizes`](TreeQmc/QuartetGraph.lean#L750) | The nonuniform importance values sum to 1 over each artificial taxon, and so normalize the weights. |
 | Eqs. 6-10 ✓ | [`TreeQmc.equation6`](TreeQmc/SinglyLabeled.lean#L665), [`TreeQmc.main_bad_sum`](TreeQmc/SinglyLabeled.lean#L532) | For a singly labeled gene tree, `B[X, Y] = ∑ C(\|t_i\|, 2)` over the subtrees off the path between `x` and `y`, and, rooted anywhere, `C(n − c[lca], 2) + (p[x] − p[lca.left]) + (p[y] − p[lca.right])`. |
 | Eq. 12, Lemma 2 | [`TreeQmc.equation12`](TreeQmc/Case1.lean#L43), [`TreeQmc.lemma2`](TreeQmc/Case1.lean#L65) | The same with the modified binomial coefficients for two singletons of a multilabeled gene tree, and `G + B` from the values at the root. |
 | Lemmas 4-6 | [`TreeQmc.lemma4_R`](TreeQmc/Correctness.lean#L644), [`TreeQmc.lemma4_L`](TreeQmc/Correctness.lean#L692), [`TreeQmc.lemma4_A`](TreeQmc/Correctness.lean#L742), [`TreeQmc.lemma5`](TreeQmc/Correctness.lean#L774), [`TreeQmc.lemma6`](TreeQmc/Correctness.lean#L897) | The quartets with `X, Y` siblings counted at the lowest common ancestor, in the four cases of singletons and artificial taxa. |
@@ -96,7 +96,7 @@ and the paper's place in the literature. Every formal proof follows the paper's 
 | Library | Provides |
 | --- | --- |
 | [Mathlib](https://github.com/leanprover-community/mathlib4) | Finite sums, the real numbers, derivatives |
-| [lean4-phylogenetics](https://github.com/formal-phylogenetics/lean4-phylogenetics) | Rooted binary gene trees and the quartets they display, trees as split families and hierarchies, quartet trees, quartet support |
+| [lean4-phylogenetics](https://github.com/formal-phylogenetics/lean4-phylogenetics) | Rooted binary gene trees and the quartets they display, trees as split families and hierarchies, quartet trees, quartet support, the quartet graph of Quartet MaxCut and its divide-and-conquer framework |
 | [lean4-phylo-species-tree](https://github.com/formal-phylogenetics/lean4-phylo-species-tree) | The hub's library of species tree estimation |
 | [CSLib](https://github.com/leanprover/cslib) | Merge sort with its count of comparisons, for the sorting step of Lemma 3 |
 
@@ -132,8 +132,8 @@ that it imports, which the third command builds.
 | Path | Holds |
 | --- | --- |
 | [`TreeQmc/Foundations/`](TreeQmc/Foundations) | Rooted binary gene trees: vertices as paths from the root, lowest common ancestors, sums along paths, the quartets with a given lowest common ancestor, unrooted trees |
-| [`TreeQmc/Labels.lean`](TreeQmc/Labels.lean), [`TreeQmc/QuartetGraph.lean`](TreeQmc/QuartetGraph.lean), [`TreeQmc/Importance.lean`](TreeQmc/Importance.lean) | Labels of a subproblem and the modified binomial coefficients (Lemma 1); the quartet graph and the normalization (Eqs. 1-5) |
-| [`TreeQmc/Framework.lean`](TreeQmc/Framework.lean) | The divide-and-conquer framework (Supplement, Section 1) |
+| [`TreeQmc/Labels.lean`](TreeQmc/Labels.lean), [`TreeQmc/QuartetGraph.lean`](TreeQmc/QuartetGraph.lean), [`TreeQmc/Importance.lean`](TreeQmc/Importance.lean) | Labels of a subproblem and the modified binomial coefficients (Lemma 1); the quartet graph from the gene trees and the normalization (Eqs. 1-5) |
+| [`TreeQmc/Framework.lean`](TreeQmc/Framework.lean) | The divide-and-conquer framework (Supplement, Section 1), proved in lean4-phylogenetics ([`Phylogenetics.Tree.Amalgamation.Cases`](https://github.com/formal-phylogenetics/lean4-phylogenetics/blob/10b63503e039bd264af3d7a6f9b680b67d77fb00/Phylogenetics/Tree/Amalgamation/Cases.lean), [`Phylogenetics.Tree.Amalgamation.Conquer`](https://github.com/formal-phylogenetics/lean4-phylogenetics/blob/10b63503e039bd264af3d7a6f9b680b67d77fb00/Phylogenetics/Tree/Amalgamation/Conquer.lean)): the paper's claims matched to the root's theorems, and deprecated aliases in the namespace [`TreeQmc`](TreeQmc) |
 | [`TreeQmc/SinglyLabeled.lean`](TreeQmc/SinglyLabeled.lean), [`TreeQmc/Case1.lean`](TreeQmc/Case1.lean) | Eqs. 6-12, Lemma 2 |
 | [`TreeQmc/Correctness.lean`](TreeQmc/Correctness.lean), [`TreeQmc/Algorithms.lean`](TreeQmc/Algorithms.lean) | Lemmas 4-6, Algorithms 1-3, Theorems 4-5 |
 | [`TreeQmc/Complexity/`](TreeQmc/Complexity) | Theorems 1-3, Lemma 3, Algorithm 4 |

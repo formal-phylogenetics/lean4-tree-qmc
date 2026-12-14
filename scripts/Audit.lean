@@ -205,8 +205,10 @@ axiom `sorryAx`). Its table of results is the source of the report's dependency 
 It also writes the *route* of every numbered result to `.lake/route_deps.tsv`: the other
 numbered results that its proof uses, found by following the proof through the library's helper
 lemmas and stopping at numbered results, together with the TeX label that the result's docstring
-names in backticks. `route_check.py` (in the skill's `scripts/`) compares these routes with the
-results that the paper's proofs cite.
+names in backticks. A result proved in a library that this repository requires names no label of
+this paper in its docstring; its route carries the label of its row in `paperResults`.
+`route_check.py` (in the skill's `scripts/`) compares these routes with the results that the
+paper's proofs cite.
 
 The library's modules are imported with `import all`, which makes the proofs of their theorems
 available: the module system does not export them otherwise. The traversal tests membership in a
@@ -228,16 +230,17 @@ The traversal stops at them. -/
 meta def externalResults : List (String × Name) :=
   [("merge sort, s ⌈log₂ s⌉ comparisons", ``External.MergeSort.sort_spec)]
 
-/-- The numbered results of the paper, in the order of the paper. -/
+/-- The numbered results of the paper, in the order of the paper: the library's, and those that
+the root library proves (the framework of Quartet MaxCut, `Phylogenetics.Amalgamation`). -/
 meta def paperResults : List (String × Name) :=
   [("main:rf-fn", ``TreeQmc.main_rf_fn),
    ("main:quartet-score", ``TreeQmc.main_quartet_score),
-   ("main:three-quartets", ``TreeQmc.main_three_quartets),
-   ("main:wqmc-graph", ``TreeQmc.badEdge_goodEdge_single),
-   ("main:recursion-base", ``TreeQmc.main_recursion_base),
-   ("main:conquer", ``TreeQmc.main_conquer),
-   ("supp:quartet-cases", ``TreeQmc.supp_quartet_cases),
-   ("supp:discard", ``TreeQmc.supp_discard),
+   ("main:three-quartets", ``Phylogenetics.card_treesOn),
+   ("main:wqmc-graph", ``Phylogenetics.Amalgamation.badEdge_goodEdge_single),
+   ("main:recursion-base", ``Phylogenetics.Amalgamation.eq_of_card_le_three),
+   ("main:conquer", ``Phylogenetics.Amalgamation.conquer_spec),
+   ("supp:quartet-cases", ``Phylogenetics.Amalgamation.quartet_cases),
+   ("supp:discard", ``Phylogenetics.Amalgamation.discard),
    ("supp:deferred", ``TreeQmc.supp_deferred),
    ("main:votes-singletons", ``TreeQmc.main_votes_singletons),
    ("main:votes-artificial", ``TreeQmc.main_votes_artificial),
@@ -455,6 +458,7 @@ elab "#audit" : command => do
   let mut routes : Array String := #[]
   for (label, n) in paperResults do
     let labels ← docLabels env n
+    let labels := if library.contains n then labels else #[label] ++ labels
     let uses := resultUses env library results n
     routes := routes.push (s!"{label}\t{n}\t{",".intercalate labels.toList}\t" ++
       ",".intercalate (uses.map toString).toList)

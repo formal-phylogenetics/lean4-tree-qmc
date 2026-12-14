@@ -53,7 +53,7 @@ sources:
     type: "article"
     location: "IEEE/ACM Transactions on Computational Biology and Bioinformatics 7 (2010) 704-718, https://doi.org/10.1109/TCBB.2008.133"
     relationship: "background"
-    note: "QMC's quartet graph, its objective and its divide-and-conquer framework with artificial taxa, as the paper's Supplement, Section 1, describes them; formalized in TreeQmc/QuartetGraph.lean and TreeQmc/Framework.lean. Snir and Rao's bound on alpha, which the paper quotes as motivation only, is not formalized."
+    note: "QMC's quartet graph, its objective and its divide-and-conquer framework with artificial taxa, as the paper's Supplement, Section 1, describes them; formalized in lean4-phylogenetics (Phylogenetics/Tree/Amalgamation/), which this formalization requires. Snir and Rao's bound on alpha, which the paper quotes as motivation only, is not formalized."
   - title: "Weighted quartets phylogenetics"
     authors:
       - "Eliran Avni"
@@ -63,7 +63,7 @@ sources:
     type: "article"
     location: "Systematic Biology 64 (2015) 233-242, https://doi.org/10.1093/sysbio/syu087"
     relationship: "background"
-    note: "wQMC's weighted quartet graph, defined in TreeQmc/QuartetGraph.lean; the paper proves that its graph built from gene trees agrees with it."
+    note: "wQMC's weighted quartet graph, defined in lean4-phylogenetics (Phylogenetics/Tree/Amalgamation/Graph.lean); the paper proves that its graph built from gene trees agrees with it."
   - title: "Rank-two relaxation heuristics for MAX-CUT and other binary quadratic programs"
     authors:
       - "Samuel Burer"
@@ -91,7 +91,7 @@ sources:
 related_formalizations:
   - id: "https://github.com/formal-phylogenetics/lean4-phylogenetics"
     relationship: "builds-on"
-    note: "Rooted binary gene trees and the quartets they display, trees as split families and hierarchies, quartet trees."
+    note: "Rooted binary gene trees and the quartets they display, trees as split families and hierarchies, quartet trees, and the quartet graph of Quartet MaxCut with its divide-and-conquer framework (Supplement, Section 1)."
   - id: "https://github.com/formal-phylogenetics/lean4-phylo-species-tree"
     relationship: "builds-on"
     note: "The library of the hub of species tree estimation."

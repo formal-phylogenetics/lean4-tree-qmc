@@ -159,11 +159,13 @@ def QuartetTree.equivLib {X : Type*} [DecidableEq X] :
   ⟨QuartetTree.toLib, fun q => ⟨q.val, q.property⟩, fun _ => rfl, fun _ => rfl⟩
 
 theorem badEdge_eq {L : Type*} [Fintype L] [DecidableEq L] (w : Phylogenetics.QuartetTree L → ℝ)
-    (X Y : L) : badEdge (fun q => w q.toLib) X Y = TreeQmc.badEdge w X Y := by
+    (X Y : L) :
+    badEdge (fun q => w q.toLib) X Y = Phylogenetics.Amalgamation.badEdge w X Y := by
   exact Fintype.sum_equiv QuartetTree.equivLib _ _ fun _ => rfl
 
 theorem goodEdge_eq {L : Type*} [Fintype L] [DecidableEq L] (w : Phylogenetics.QuartetTree L → ℝ)
-    (X Y : L) : goodEdge (fun q => w q.toLib) X Y = TreeQmc.goodEdge w X Y := by
+    (X Y : L) :
+    goodEdge (fun q => w q.toLib) X Y = Phylogenetics.Amalgamation.goodEdge w X Y := by
   exact Fintype.sum_equiv QuartetTree.equivLib _ _ fun _ => rfl
 
 /-! ### The paper's definitions -/
