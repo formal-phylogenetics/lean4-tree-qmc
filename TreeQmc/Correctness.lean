@@ -22,6 +22,11 @@ are counted at the lowest common ancestor `v` of `m` and `n`:
   `supp_equation8`, `supp_equation9`).
 * `lemma4_R`, `lemma4_L`, `lemma4_A`: **Lemma 4** (Eqs. 14-16).
 * `lemma6`: **Lemma 6** (Eq. 17), with the variants for singletons.
+
+Lemma 4 as printed has misprints, read here as intended (docs/TreeQmc/REPORT.md, E6): Eq. 15
+attaches its two middle cases to the opposite conditions; Eq. 16 has `c_Y[v.left]` and
+`c_X[v.right]` in its middle cases where `c_Y[v.right]` and `c_X[v.left]` are meant; the last line
+of the proof of Eq. 14 has `f_{Y,X}[v.left]` where Eq. 14 has `f_{Y,X}[v.right]`.
 -/
 
 @[expose] public noncomputable section
@@ -625,13 +630,17 @@ private theorem cor_label_ne (hℓ : ℓ.IsValid) {D : L} (hD : ℓ.isArt D = fa
   exact hds hz
 
 /-- **Lemma 4, Eq. 14** (`supp:lem4`): `R_v[X, Y]`, the quartets with `Z, W` below `v.right`, for a
-taxon `X` below `v.left` and `Y` below `v.right`:
+taxon `X` below `v.left`:
 `c_X[v.left] f_{Y,X}[v.right]` if both are artificial; `f_{Y,0}[v.right]` if only `Y` is;
 `c_X[v.left] (p_X[y] - p_X[v.right])` if only `X` is; `p₀[y] - p₀[v.right]` if both are
-singletons, `y` the leaf labelled `Y`. -/
-theorem lemma4_R (hℓ : ℓ.IsValid) (ht : t.leaves.Nodup) {v : List Bool} (hv : t.IsInternal v)
-    {X Y : L} (hXY : X ≠ Y) (hX : ∃ m ∈ t.leafSetAt (v ++ [false]), ℓ.label m = X)
-    (hY : ∃ n ∈ t.leafSetAt (v ++ [true]), ℓ.label n = Y) :
+singletons, `y` the leaf labelled `Y`. The paper states Lemma 4 for "an internal node in `T`" `v`,
+with `X` "below `v.left`" and `Y` "below `v.right`". Eq. 14 holds without `v` internal (a leaf below
+`v.left` makes it so) and without `Y` below `v.right` (when no leaf below `v.right` is labelled `Y`,
+`R_v[X, Y]` and the formulas of the first two cases are `0`). The proof of the case of two
+artificial taxa ends with `c_X[v.left] · f_{Y,X}[v.left]`, a misprint for `f_{Y,X}[v.right]`, which
+Eq. 14 has (docs/TreeQmc/REPORT.md, E6). -/
+theorem lemma4_R (hℓ : ℓ.IsValid) (ht : t.leaves.Nodup) {v : List Bool}
+    {X Y : L} (hXY : X ≠ Y) (hX : ∃ m ∈ t.leafSetAt (v ++ [false]), ℓ.label m = X) :
     (ℓ.isArt X = true → ℓ.isArt Y = true →
         Rv ℓ t v X Y = cnt ℓ X (t.leafSetAt (v ++ [false])) * fYX ℓ t Y X (v ++ [true])) ∧
       (ℓ.isArt X = false → ℓ.isArt Y = true → Rv ℓ t v X Y = fY0 ℓ t Y (v ++ [true])) ∧
@@ -670,14 +679,16 @@ theorem lemma4_R (hℓ : ℓ.IsValid) (ht : t.leaves.Nodup) {v : List Bool} (hv 
       rw [pairWeight_insert_of_not_mem ℓ (hoX hXa n hn u hu),
         cor_pairWeight_singleton (hoY hYa n hn hnY u hu), lemma1 hℓ]
 
-/-- **Lemma 4, Eq. 15** (`supp:lem4`): `L_v[X, Y]`, the quartets with `Z, W` below `v.left`:
+/-- **Lemma 4, Eq. 15** (`supp:lem4`): `L_v[X, Y]`, the quartets with `Z, W` below `v.left`, for a
+taxon `Y` below `v.right`:
 `c_Y[v.right] f_{X,Y}[v.left]` if both are artificial; `f_{X,0}[v.left]` if only `X` is;
 `c_Y[v.right] (p_Y[x] - p_Y[v.left])` if only `Y` is; `p₀[x] - p₀[v.left]` if both are
 singletons, `x` the leaf labelled `X`. Eq. 15 as printed attaches the two middle cases to the
-opposite conditions, a misprint (the report lists it). -/
-theorem lemma4_L (hℓ : ℓ.IsValid) (ht : t.leaves.Nodup) {v : List Bool} (hv : t.IsInternal v)
-    {X Y : L} (hXY : X ≠ Y) (hX : ∃ m ∈ t.leafSetAt (v ++ [false]), ℓ.label m = X)
-    (hY : ∃ n ∈ t.leafSetAt (v ++ [true]), ℓ.label n = Y) :
+opposite conditions, a misprint (docs/TreeQmc/REPORT.md, E6). Eq. 15 holds without `v` internal (a
+leaf below `v.right` makes it so) and without `X` below `v.left` (when no leaf below `v.left` is
+labelled `X`, `L_v[X, Y]` and the formulas of the first two cases are `0`). -/
+theorem lemma4_L (hℓ : ℓ.IsValid) (ht : t.leaves.Nodup) {v : List Bool}
+    {X Y : L} (hXY : X ≠ Y) (hY : ∃ n ∈ t.leafSetAt (v ++ [true]), ℓ.label n = Y) :
     (ℓ.isArt X = true → ℓ.isArt Y = true →
         Lv ℓ t v X Y = cnt ℓ Y (t.leafSetAt (v ++ [true])) * fYX ℓ t X Y (v ++ [false])) ∧
       (ℓ.isArt X = true → ℓ.isArt Y = false → Lv ℓ t v X Y = fY0 ℓ t X (v ++ [false])) ∧
@@ -717,12 +728,16 @@ theorem lemma4_L (hℓ : ℓ.IsValid) (ht : t.leaves.Nodup) {v : List Bool} (hv 
       rw [pairWeight_insert_of_not_mem ℓ (hoX hXa m hm hmX u hu),
         cor_pairWeight_singleton (hoY hYa m hm u hu), lemma1 hℓ]
 
-/-- **Lemma 4, Eq. 16** (`supp:lem4`): `A_v[X, Y]`, the quartets with `Z, W` above `v`:
+/-- **Lemma 4, Eq. 16** (`supp:lem4`): `A_v[X, Y]`, the quartets with `Z, W` above `v`, for a taxon
+`X` below `v.left` and `Y` below `v.right`:
 `c_X[v.left] c_Y[v.right] g_{X,Y}[v.above]` if both are artificial; `c_Y[v.right] g_Y[v.above]` if
 only `Y` is; `c_X[v.left] g_X[v.above]` if only `X` is; `g₀[v.above]` if both are singletons.
-Eq. 16 as printed has `c_Y[v.left]` and `c_X[v.right]` in the middle cases, a misprint (the report
-lists it). -/
-theorem lemma4_A (hℓ : ℓ.IsValid) (ht : t.leaves.Nodup) {v : List Bool} (hv : t.IsInternal v)
+Eq. 16 as printed has `c_Y[v.left]` and `c_X[v.right]` in the middle cases, a misprint
+(docs/TreeQmc/REPORT.md, E6). A singleton among `X, Y` labels its one leaf, below `v.left` or
+`v.right`, and no leaf above `v`: the singleton cases exclude nothing more from `v.above`, and the
+proof's "decreasing `c₀[u]` by `I(x) = 1`" does not apply there. Eq. 16 holds without `v` internal
+(a leaf below `v.left` makes it so). -/
+theorem lemma4_A (hℓ : ℓ.IsValid) (ht : t.leaves.Nodup) {v : List Bool}
     {X Y : L} (hXY : X ≠ Y) (hX : ∃ m ∈ t.leafSetAt (v ++ [false]), ℓ.label m = X)
     (hY : ∃ n ∈ t.leafSetAt (v ++ [true]), ℓ.label n = Y) :
     (ℓ.isArt X = true → ℓ.isArt Y = true →

@@ -23,7 +23,7 @@ Algorithm 2 reads it at leaves (lines 11, 17, 20, 21); Algorithm 2 puts the form
 10-12, "where `y` is the unique leaf labeled `Y`") and the reverse (lines 15-17); its line 23
 repeats line 22 where the matrix is symmetric; Algorithm 3's line 7 reads `G₁[v]`, `c_X[v]` where
 the root `r` is meant. The algorithms here are those that the text of Sections 5.2-5.3 and Lemmas
-4-6 describe, with these misprints read as intended (the report lists them).
+4-6 describe, with these misprints read as intended (docs/TreeQmc/REPORT.md, E3-E5 and E8).
 -/
 
 @[expose] public noncomputable section
@@ -226,9 +226,9 @@ private theorem cor_alg2Step (hℓ : ℓ.IsValid) (ht : t.leaves.Nodup) {v : Lis
     (hX : ∃ m ∈ t.leafSetAt (v ++ [false]), ℓ.label m = X)
     (hY : ∃ n ∈ t.leafSetAt (v ++ [true]), ℓ.label n = Y) :
     alg2Step ℓ t v X Y = Av ℓ t v X Y + Lv ℓ t v X Y + Rv ℓ t v X Y := by
-  obtain ⟨A1, A2, A3, A4⟩ := lemma4_A hℓ ht hv hXY hX hY
-  obtain ⟨L1, L2, L3, L4⟩ := lemma4_L hℓ ht hv hXY hX hY
-  obtain ⟨R1, R2, R3, R4⟩ := lemma4_R hℓ ht hv hXY hX hY
+  obtain ⟨A1, A2, A3, A4⟩ := lemma4_A hℓ ht hXY hX hY
+  obtain ⟨L1, L2, L3, L4⟩ := lemma4_L hℓ ht hXY hY
+  obtain ⟨R1, R2, R3, R4⟩ := lemma4_R hℓ ht hXY hX
   obtain ⟨x, hx, hxX⟩ := hX
   obtain ⟨y, hy, hyY⟩ := hY
   obtain ⟨l, r, hlr⟩ := hv

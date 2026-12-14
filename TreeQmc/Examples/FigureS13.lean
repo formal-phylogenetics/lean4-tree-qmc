@@ -167,8 +167,6 @@ private lemma ex_valid : s13Labelling.IsValid := ⟨by decide, fun _ _ => rfl⟩
 
 private lemma ex_nodup : s13Tree.leaves.Nodup := by decide
 
-private lemma ex_internal : s13Tree.IsInternal s13v := ⟨_, _, rfl⟩
-
 /-- `figS13:example`: the table `data[v.left.left]` of Fig. S13: `c = 1, 2, 2, 2`, `G₁ = 6`,
 `G₂ = 12`. -/
 theorem figS13_left_left :
@@ -253,9 +251,9 @@ theorem figS13_Bv :
   have hf : fY0 s13Labelling s13Tree .Y (s13v ++ [true]) = 6 := by
     rw [ex_fY0_eq ex_imp_one]
     exact ex_of_half 12 (by decide) (by norm_num)
-  have hA := (lemma4_A ex_valid ex_nodup ex_internal hXY hX hY).2.1 rfl rfl
-  have hL := (lemma4_L ex_valid ex_nodup ex_internal hXY hX hY).2.2.1 rfl rfl 1 (by decide) rfl
-  have hR := (lemma4_R ex_valid ex_nodup ex_internal hXY hX hY).2.1 rfl rfl
+  have hA := (lemma4_A ex_valid ex_nodup hXY hX hY).2.1 rfl rfl
+  have hL := (lemma4_L ex_valid ex_nodup hXY hY).2.2.1 rfl rfl 1 (by decide) rfl
+  have hR := (lemma4_R ex_valid ex_nodup hXY hX).2.1 rfl rfl
   rw [hc, hg] at hA
   rw [hc, hp] at hL
   rw [hf] at hR
@@ -345,12 +343,12 @@ theorem figS14_Bv :
   have hfYXr : fYX s13Labelling s13Tree .Y .X (s13v ++ [true]) = 2 := by
     rw [ex_fYX_eq ex_imp_one]
     exact ex_of_half 4 (by decide) (by norm_num)
-  have hA := (lemma4_A ex_valid ex_nodup ex_internal hXY hX hY).1 rfl rfl
-  have hL := (lemma4_L ex_valid ex_nodup ex_internal hXY hX hY).1 rfl rfl
-  have hR := (lemma4_R ex_valid ex_nodup ex_internal hXY hX hY).1 rfl rfl
-  have hA' := (lemma4_A ex_valid ex_nodup ex_internal hXY.symm hX' hY').1 rfl rfl
-  have hL' := (lemma4_L ex_valid ex_nodup ex_internal hXY.symm hX' hY').1 rfl rfl
-  have hR' := (lemma4_R ex_valid ex_nodup ex_internal hXY.symm hX' hY').1 rfl rfl
+  have hA := (lemma4_A ex_valid ex_nodup hXY hX hY).1 rfl rfl
+  have hL := (lemma4_L ex_valid ex_nodup hXY hY).1 rfl rfl
+  have hR := (lemma4_R ex_valid ex_nodup hXY hX).1 rfl rfl
+  have hA' := (lemma4_A ex_valid ex_nodup hXY.symm hX' hY').1 rfl rfl
+  have hL' := (lemma4_L ex_valid ex_nodup hXY.symm hY').1 rfl rfl
+  have hR' := (lemma4_R ex_valid ex_nodup hXY.symm hX').1 rfl rfl
   rw [hXl, hYr, hgXY] at hA
   rw [hYr, hfXYl] at hL
   rw [hXl, hfYXr] at hR

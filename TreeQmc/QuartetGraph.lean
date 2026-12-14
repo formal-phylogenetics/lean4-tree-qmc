@@ -133,7 +133,7 @@ theorem badEdge_goodEdge_single {A B C D : L} (h4 : ({A, B, C, D} : Finset L).ca
 
 /-- `main:three-quartets`: "It is easy to see that there are three possible quartet trees given by
 their one nontrivial bipartition". -/
-theorem main_three_quartets [Fintype L] {q : Finset L} (hq : q.card = 4) : (treesOn q).card = 3 :=
+theorem main_three_quartets {q : Finset L} (hq : q.card = 4) : (treesOn q).card = 3 :=
   card_treesOn hq
 
 end Graph
@@ -340,11 +340,9 @@ private lemma qg_pairs_eq_ind {M N O P : L} (hMN : M ≠ N) (hMO : M ≠ O) (hMP
 
 /-- The weight of a quartet tree on labels is `f(M, N | O, P)` summed over the gene trees, for any
 way of writing it as `M, N | O, P`. -/
-theorem quartetWeight_eq {k : ℕ} (ts : Fin k → GeneTree S) (hts : ∀ i, (ts i).leaves.Nodup)
+theorem quartetWeight_eq {k : ℕ} (ts : Fin k → GeneTree S)
     {q : QuartetTree L} {M N O P : L} (hq : q.val = {{M, N}, {O, P}}) :
     quartetWeight ℓ ts q = ∑ i, f ℓ (ts i) M N O P := by
-  -- distinct leaf labels are not needed: the symmetries of `Displays` hold in every gene tree
-  have _ := hts
   obtain ⟨hMN, hMO, hMP, hNO, hNP, hOP⟩ := qg_isQuartetTree_iff.1 (hq ▸ q.property)
   rw [qg_quartetWeight_eq_Phi, hq]
   have key : ∀ i, qg_Phi ℓ (ts i) (fun a b c d =>
@@ -546,11 +544,9 @@ private lemma qg_good_ind {X Y : L} (hXY : X ≠ Y) (a b c d : L) :
 TREE-QMC's `B[X, Y]` is the bad edge of wQMC's quartet graph for the quartet weights of Eq. 3:
 "we provide an algorithm to build the (normalized) quartet graph directly from the input gene
 trees". -/
-theorem badEdge_quartetWeight [Fintype L] {k : ℕ} (ts : Fin k → GeneTree S)
-    (hts : ∀ i, (ts i).leaves.Nodup) {X Y : L} (hXY : X ≠ Y) :
+theorem badEdge_quartetWeight [Fintype L] {k : ℕ} (ts : Fin k → GeneTree S) {X Y : L}
+    (hXY : X ≠ Y) :
     badEdge (quartetWeight ℓ ts) X Y = ∑ i, bad ℓ (ts i) X Y := by
-  -- distinct leaf labels are not needed: the symmetries of `Displays` hold in every gene tree
-  have _ := hts
   have h := qg_sum_quartetWeight ℓ ts fun P => ({X, Y} : Finset L) ∈ P
   unfold badEdge
   rw [h]
@@ -715,6 +711,7 @@ theorem main_eq3_eq1 (hI : ∀ m, ℓ.imp m = 1) (t : GeneTree S) (M N O P : L) 
     f ℓ t M N O P = f0 ℓ t M N O P := by
   simp [f, f0, hI]
 
+omit [DecidableEq S] in
 /-- **Eq. 4** (`eq:4`): "the quartet weights will be normalized whenever Equation 3
 corresponds to a weighted average, meaning that `∑_{m ∈ M, n ∈ N, o ∈ O, p ∈ P} I(m, n, o, p) = 1`.
 It is easy to see that this will be the case whenever `∑_{m ∈ M} I(m) = 1` (and similarly for `N,
@@ -776,9 +773,9 @@ theorem quartetWeight_treesOn [Fintype S] [Fintype L] {k : ℕ} (ts : Fin k → 
     · rw [card_treesOn hq, Finset.card_insert_of_notMem (by simp [h12, h13]),
         Finset.card_pair h23]
   rw [htrees, Finset.sum_insert (by simp [h12, h13]), Finset.sum_pair h23,
-    quartetWeight_eq ℓ ts (fun i => (hts i).1) (quartetTree_val _ _ _ _ _),
-    quartetWeight_eq ℓ ts (fun i => (hts i).1) (quartetTree_val _ _ _ _ _),
-    quartetWeight_eq ℓ ts (fun i => (hts i).1) (quartetTree_val _ _ _ _ _),
+    quartetWeight_eq ℓ ts (quartetTree_val _ _ _ _ _),
+    quartetWeight_eq ℓ ts (quartetTree_val _ _ _ _ _),
+    quartetWeight_eq ℓ ts (quartetTree_val _ _ _ _ _),
     ← Finset.sum_add_distrib, ← Finset.sum_add_distrib]
   -- each gene tree casts one vote on `q`
   have hvote : ∀ i, f ℓ (ts i) M N O P + f ℓ (ts i) M O N P + f ℓ (ts i) M P N O = 1 := by

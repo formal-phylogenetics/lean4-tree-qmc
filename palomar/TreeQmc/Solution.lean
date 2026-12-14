@@ -23,11 +23,9 @@ theorem lemma1 {S L : Type*} [DecidableEq S] [DecidableEq L] {ℓ : Labelling S 
 
 /-- **The quartet graph from the gene trees**, bad edges. -/
 theorem badEdge_quartetWeight {S L : Type*} [DecidableEq S] [DecidableEq L] [Fintype L]
-    (ℓ : Labelling S L) {k : ℕ} (ts : Fin k → Model.GeneTree S) (hts : ∀ i, (ts i).leaves.Nodup)
-    {X Y : L} (hXY : X ≠ Y) :
+    (ℓ : Labelling S L) {k : ℕ} (ts : Fin k → Model.GeneTree S) {X Y : L} (hXY : X ≠ Y) :
     Model.badEdge (Model.quartetWeight ℓ ts) X Y = ∑ i, Model.bad ℓ (ts i) X Y := by
-  have h := TreeQmc.badEdge_quartetWeight ℓ (fun i => (ts i).toGeneTree)
-    (fun i => by simpa using hts i) hXY
+  have h := TreeQmc.badEdge_quartetWeight ℓ (fun i => (ts i).toGeneTree) hXY
   rw [← Model.badEdge_eq] at h
   simp only [Model.bad_eq]
   rw [← h]

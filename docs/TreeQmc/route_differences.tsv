@@ -1,5 +1,4 @@
 main:n2-normalizes	+main:one-vote	"this approach normalizes the quartet weights": the Lean statement says what normalized means by Eq. 4 and the Fig. 1 caption, one vote per gene tree on each set of four labels, which main:one-vote derives from the condition of Eq. 4
-eq:6	-main:path	the paper "again consider[s] the path between x and y, which now goes through their lowest common ancestor"; in the rooted gene tree the subtrees off the path are those above lca(x, y) and those off the two half-paths, and the proof uses main:path in that form (GeneTree.displays_iff_of_lca)
 fig6:alr	-eq:7	the prefixes of panel C are computed from their definition, the sum over the subtrees off the path that the recursion of Eq. 7 unrolls
 eq:12	-eq:6	"we can apply our algorithm for singly labeled trees by redefining prefix sum": the proof repeats the argument of Eq. 6 with the weights I(z) I(w) and pairs of distinct labels; the singly labeled result is not a special case that gives the weighted one
 supp:lem2	+supp:lem1	the paper's proof splits the pairs other than x, y into the three kinds of Lemma 1; the Lean proof applies Lemma 1 to the leaves other than x, y

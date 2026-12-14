@@ -50,7 +50,8 @@ main:path	claim	0
 main:bad-sum	claim	1	main:path
 fig6:sum	example	1	main:bad-sum
 # Methods, "Computing the bad edges given a singly labeled gene tree".
-eq:6	claim	1	main:path,eq:9
+# Eq. 6 regroups the sum of main:bad-sum into the parts above lca(x, y) and off its two half-paths.
+eq:6	claim	1	main:bad-sum,eq:9
 eq:7	definition	0
 eq:9	claim	0
 fig6:alr	example	1	eq:6,eq:7,eq:9

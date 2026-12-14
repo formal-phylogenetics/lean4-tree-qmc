@@ -29,7 +29,8 @@ namespace TreeQmc
 open Finset Phylogenetics GeneTree
 
 /-- `supp:thm3`, the proof: "a subproblem of size `2^p + 2` is divided into two subproblems of size
-`(2^p + 2)/2 + 1 = 2^(p-1) + 2` if the division is balanced". -/
+`(2^p + 2)/2 + 1 = 2^(p-1) + 2` if the division is balanced". These are the sizes, `2^(p-i) + 2` at
+depth `i`, that `theorem3` takes for a perfectly balanced division. -/
 theorem supp_thm3_sizes {p : ℕ} (hp : 1 ≤ p) : (2 ^ p + 2) / 2 + 1 = 2 ^ (p - 1) + 2 := by
   obtain ⟨q, rfl⟩ : ∃ q, p = q + 1 := ⟨p - 1, by omega⟩
   rw [Nat.add_sub_cancel, pow_succ]
@@ -92,7 +93,9 @@ private lemma lbl_sum_le (p : ℕ) :
 trees. TREE-QMC has time complexity `O(n³ k)` if subproblems are produced in a perfectly balanced
 fashion." On `n = 2^p + 2` species, with `k ≥ 1` gene trees on all the species, and at each depth
 `i ≤ p` the `2^i` subproblems `(i, j)` of `2^(p-i) + 2` taxa, labelled by `ℓ i j` with labels
-`Λ i j`, the cost of building their quartet graphs and seeking their cuts is `O(n³ k)`. -/
+`Λ i j`, the cost of building their quartet graphs and seeking their cuts is `O(n³ k)`. The sizes of
+the subproblems, those of a perfectly balanced division (`supp_thm3_sizes`), are a hypothesis; the
+proof is the paper's: Theorems 1 and 2 for each subproblem, then the sum (`supp_thm3_sum`). -/
 theorem theorem3 : ∃ C : ℕ, ∀ (p k : ℕ) {S L : Type} [Fintype S] [DecidableEq S] [DecidableEq L]
     (ts : Fin k → GeneTree S) (ℓ : ℕ → ℕ → Labelling S L) (Λ : ℕ → ℕ → Finset L),
     Fintype.card S = 2 ^ p + 2 → 1 ≤ k →

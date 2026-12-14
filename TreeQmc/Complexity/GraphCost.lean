@@ -219,7 +219,8 @@ theorem triplesAA_le (hΛ : ∀ m ∈ t.leaves, ℓ.label m ∈ Λ) :
 
 /-- **Theorem 1** (`supp:thm1`): "Let `n` leaves in the gene tree `T`, and let `s` be the number of
 leaf labels for the current subproblem. Then, we compute `B` and `G` in `O(s² n)` time using
-Algorithms 1-3." -/
+Algorithms 1-3." The proof's `O(a² + abh + b² n) = O(s² n)` uses `h < n`
+(`GeneTree.height_lt_length_leaves`). -/
 theorem theorem1 : ∃ C : ℕ, ∀ {S L : Type} [DecidableEq S] [DecidableEq L] (ℓ : Labelling S L)
     (Λ : Finset L) (t : GeneTree S), ℓ.IsValid → t.leaves.Nodup →
     (∀ m ∈ t.leaves, ℓ.label m ∈ Λ) → graphCost ℓ Λ t ≤ C * Λ.card ^ 2 * t.leaves.length := by
