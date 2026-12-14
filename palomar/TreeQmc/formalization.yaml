@@ -1,0 +1,239 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "TREE-QMC: Improving quartet graph construction for scalable and accurate species tree estimation from gene trees"
+  description: >-
+    A formalization of Y. Han and E. K. Molloy, "Improving quartet graph construction for scalable
+    and accurate species tree estimation from gene trees", Genome Research 33(7) (2023) 1042-1052,
+    with its Supplemental Materials. TREE-QMC estimates a species tree from gene trees by the divide
+    and conquer of weighted Quartet Max Cut: each subproblem forms a graph on its taxa whose edges
+    weigh the quartets of the gene trees, and seeks a max cut. The paper normalizes the quartet
+    weights for the artificial taxa of the divide phase, and computes the graph from the gene trees
+    without listing their quartets.
+
+
+    Proved: the normalization of the quartet weights (Eqs. 1-5), with each gene tree casting one
+    vote on each set of four labels; the agreement of the graph built from the gene trees with
+    wQMC's quartet graph; the path argument and the counting identities for singly labeled gene
+    trees (Eqs. 6-10) and for multilabeled ones (Eqs. 11-13, Lemmas 1 and 2); Lemmas 4-6 of the
+    supplement and the correctness of Algorithms 1-3 (Theorems 4 and 5); the operation counts of
+    Theorems 1-3 and Lemma 3, O(s^2 n) per gene tree for a subproblem on s taxa and O(n^3 k) for a
+    perfectly balanced run on n species and k gene trees; the divide-and-conquer framework; the
+    evaluation criteria; and the worked examples of Figs. 1, 6, S13 and S14. Merge sort's bound on
+    comparisons, which Lemma 3 takes for granted, is proved from CSLib. Several algorithms and
+    formulas of the supplement are misprinted, each with one intended reading, which is the one
+    proved; the normalization holds only when every species is a leaf of each gene tree, and a
+    counterexample shows the condition is needed.
+  authors:
+    - "The-Anh Vu-Le"
+  license: "Apache-2.0"
+  responsible_maintainers:
+    - "The-Anh Vu-Le"
+
+classification:
+  arxiv: ["q-bio.PE", "cs.DS"]
+  msc2020: ["92D15", "68W40", "05C85", "05C05"]
+
+sources:
+  - title: "Improving quartet graph construction for scalable and accurate species tree estimation from gene trees"
+    authors:
+      - "Yunheng Han"
+      - "Erin K. Molloy"
+    id: "doi:10.1101/gr.277629.122"
+    type: "article"
+    location: "Genome Research 33(7) (2023) 1042-1052, with its Supplemental Materials, https://doi.org/10.1101/gr.277629.122"
+    relationship: "formalizes"
+    author_endorsement: "not-contacted"
+  - title: "Quartets MaxCut: a divide and conquer quartets algorithm"
+    authors:
+      - "Sagi Snir"
+      - "Satish Rao"
+    id: "doi:10.1109/TCBB.2008.133"
+    type: "article"
+    location: "IEEE/ACM Transactions on Computational Biology and Bioinformatics 7 (2010) 704-718, https://doi.org/10.1109/TCBB.2008.133"
+    relationship: "background"
+    note: "QMC's quartet graph, its objective and its divide-and-conquer framework with artificial taxa, as the paper's Supplement, Section 1, describes them; formalized in TreeQmc/QuartetGraph.lean and TreeQmc/Framework.lean. Snir and Rao's bound on alpha, which the paper quotes as motivation only, is not formalized."
+  - title: "Weighted quartets phylogenetics"
+    authors:
+      - "Eliran Avni"
+      - "Reuven Cohen"
+      - "Sagi Snir"
+    id: "doi:10.1093/sysbio/syu087"
+    type: "article"
+    location: "Systematic Biology 64 (2015) 233-242, https://doi.org/10.1093/sysbio/syu087"
+    relationship: "background"
+    note: "wQMC's weighted quartet graph, defined in TreeQmc/QuartetGraph.lean; the paper proves that its graph built from gene trees agrees with it."
+  - title: "Rank-two relaxation heuristics for MAX-CUT and other binary quadratic programs"
+    authors:
+      - "Samuel Burer"
+      - "Renato D. C. Monteiro"
+      - "Yin Zhang"
+    id: "doi:10.1137/S1052623400382467"
+    type: "article"
+    location: "SIAM Journal on Optimization 12 (2002) 503-521, https://doi.org/10.1137/S1052623400382467"
+    relationship: "background"
+    note: "The max-cut heuristic (the supplement's Algorithm 4) whose operations Lemma 3 counts; the count and its mathematical steps are formalized, not the heuristic's quality."
+  - title: "Merge sort"
+    type: "folklore"
+    relationship: "background"
+    note: "Merge sort sorts s numbers with at most s ceil(log2 s) comparisons, which the proof of Lemma 3 takes for granted; proved from CSLib's mergeSort_correct and mergeSort_time in TreeQmc/External/MergeSort."
+  - title: "Improved robustness to gene tree incompleteness, estimation errors, and systematic homology errors with weighted TREE-QMC"
+    authors:
+      - "Yunheng Han"
+      - "Erin K. Molloy"
+    id: "doi:10.1093/sysbio/syaf009"
+    type: "article"
+    location: "Systematic Biology 74 (2025) 758-777, https://doi.org/10.1093/sysbio/syaf009"
+    relationship: "background"
+    note: "Observes that the importance values of the complete set of species do not normalize the weights of a gene tree that misses species; the formalization proves the normalization with every species in each gene tree and refutes it without (E1 of the report)."
+
+related_formalizations:
+  - id: "https://github.com/formal-phylogenetics/lean4-phylogenetics"
+    relationship: "builds-on"
+    note: "Rooted binary gene trees and the quartets they display, trees as split families and hierarchies, quartet trees."
+  - id: "https://github.com/formal-phylogenetics/lean4-phylo-species-tree"
+    relationship: "builds-on"
+    note: "The library of the hub of species tree estimation."
+  - id: "https://github.com/leanprover/cslib"
+    relationship: "builds-on"
+    note: "Merge sort with its count of comparisons, for the sorting step of Lemma 3."
+  - id: "https://github.com/formal-phylogenetics/lean4-tob-qmc"
+    relationship: "other"
+    note: "The formalization of TOB-QMC (Dai, Han, Molloy 2026), which restates TREE-QMC's Theorem 3 as a count of work charging s^2 n k to each subproblem; it does not model the quartet graph, the normalization or the algorithms. Not used here."
+
+status:
+  scope: >-
+    Every mathematical claim of the paper and of its Supplemental Materials is formalized: the
+    normalization, the quartet graph built from gene trees, the singly and multilabeled counting
+    identities, Lemmas 1-6, Algorithms 1-3 with Theorems 4 and 5, the running times (Theorems 1-3,
+    Lemma 3), the divide-and-conquer framework, the evaluation criteria and the worked examples.
+    Running times are counts of the operations that the paper's proofs count, with no machine
+    model; Algorithm 4, the max-cut heuristic, is counted line by line and not defined. The
+    simulations and empirical analyses are not mathematical claims and are not formalized, nor is
+    the run of Fig. S1, an illustration of the framework. Of the cited works, merge sort's bound is
+    used in a proof and is proved; the others (the NP-hardness of the quartet consensus problem and
+    of max cut, earlier running times and consistency results, constant-time lowest common
+    ancestors) only give context and are not formalized.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: []
+
+automation:
+  methods:
+    - method: "agent"
+      models: ["claude-opus-5-5"]
+      framework: "Claude Code 2.1.346 (VS Code extension, Claude Agent SDK)"
+      tool_setup: "The formalize-math-paper skill 4.8.1 (https://github.com/vltanh/formalize-math-paper), with the conventions of the collection of lean4-phylogenetics; a main agent that compiled against a local Lean toolchain (Lean and Mathlib v4.37.0-rc1), and 18 sub-agents that proved the parts of the paper, reviewed the statements and the proofs, surveyed and checked the literature, checked the findings of the report, and explored follow-up work."
+      cost:
+        wall_time: "3.6 hours elapsed (2026-12-13 19:12 to 22:48 UTC-8) to the audited formalization; 6.4 hours of sub-agent working time; tokens: 2.7 M output, 7.9 M input, 447 M cache reads"
+        spend_usd: "not tracked"
+        hardware: "local machine for Lean; models via API"
+      prompting_notes: "One prompt invoking the formalize-math-paper skill on the paper; the collection's conventions settled the setup questions, and no scope decision was needed from the maintainer."
+  spend_usd: "not tracked"
+  notes: "The formalization, the audit of the paper and the packaging were made by AI agents following the formalize-math-paper skill, under the direction of The-Anh Vu-Le. Agents other than their writers reviewed the statements against the paper before the proofs, compared the proofs with the paper's, and checked the findings and the account of the literature. Details: docs/TreeQmc/CREDITS.md."
+
+fidelity:
+  divergences: >-
+    Statements (docs/TreeQmc/REPORT.md, Sections 3 to 6): the normalization of Eq. 5 is stated
+    with every species a leaf of each gene tree, the paper's standing assumption, and refuted
+    without it on Fig. 1's gene tree without one species (E1); Lemma 6, Theorem 5 and Lemma 2 take
+    the singletons to be leaves of the gene tree. Misprints read as intended, each with one
+    sensible reading: the value p_Z[v.right] = 18 where Figs. S13-S14 print 19 (E2); Algorithm 1
+    sets the prefixes at every vertex but the root, leaves included (E3); Algorithm 2's two mixed
+    cases exchanged to the conditions of Section 5.2 (E4) and its line 23 updating B[Y, X] (E5);
+    Lemma 4's Eqs. 15-16 with their cases and children corrected (E6); Algorithm 3's line 7 at the
+    root (E10). The weights above a vertex after normalization are differences from the root, where
+    the main text writes |D| - c_D[v] (E8). Lemma 4 is proved for every vertex, without the
+    hypothesis that v is internal, which its other hypotheses imply, and, for R_v and L_v with the
+    other taxon artificial, without that taxon below its child; Lemma 1 holds for any set of
+    species, not only below an internal vertex (Section 5). Proofs (Section 7): every proof follows the paper's
+    argument; where the paper gives none (the "Idea" section, Eq. 4, Eq. 5, the recurrences of the
+    triplet counts beyond f_{Y,0}) the proof follows the lines the paper indicates, Lemma 5's
+    proof is completed where it leaves out the mixed placements (E7), and Lemma 4's remark on
+    singletons, which would subtract a singleton above v that lies below v, is not used (E9). The differences between the
+    results the formal proofs use and those the paper's proofs cite are recorded with their
+    reasons in docs/TreeQmc/route_differences.tsv. Readings (Section 6): gene trees are rooted
+    binary trees with distinct leaves, rooted arbitrarily as the paper does; vertices are paths
+    from the root; sums over unordered pairs are halves of ordered double sums; T_Z is a rooted
+    tree of any degree; running times count operations; O(.) is a constant uniform over all
+    inputs; Theorem 3 is stated, as its proof is, for n = 2^p + 2 species.
+
+review:
+  status: "agent-reviewed"
+  reviewers:
+    - "Claude Opus 5.5 (claude-opus-5-5), one sub-agent, 2026-12-13, before the proofs: every statement against the paper and its supplement, with every example value recomputed"
+    - "Claude Opus 5.5 (claude-opus-5-5), one sub-agent, 2026-12-13: the formal proofs against the paper's"
+    - "Claude Opus 5.5 (claude-opus-5-5), three sub-agents, 2026-12-13: the findings of the audit against the paper and its Supplemental Code, with every number recomputed, and the report's account of earlier and later work against the sources"
+  notes: "No human has reviewed the formalization. AI agents reviewed every statement against the paper before the proofs were written and compared the formal proofs with the paper's; the route check compares the results each formal proof uses with those the paper's proofs cite; the Challenge is compared to the Solution by Comparator."
+
+alignment:
+  namespace: "TreeQmcChallenge"
+  statements:
+    - source: "Lemma 1 (Eq. 11)"
+      lean: "TreeQmcChallenge.lemma1"
+      module: "TreeQmc.Challenge"
+      status: "proved"
+      note: "The total weight I(z) I(w) of the pairs of species with distinct labels is the modified binomial coefficient g0."
+    - source: "Methods, the quartet graph from the gene trees (bad edges, Eq. 13)"
+      lean: "TreeQmcChallenge.badEdge_quartetWeight"
+      module: "TreeQmc.Challenge"
+      status: "proved"
+      note: "Summed over the gene trees, B[X, Y] is the bad edge of wQMC's quartet graph for the weights of Eq. 3."
+    - source: "Methods, the quartet graph from the gene trees (good edges)"
+      lean: "TreeQmcChallenge.goodEdge_quartetWeight"
+      module: "TreeQmc.Challenge"
+      status: "proved"
+      note: "Summed over the gene trees, G[X, Y] is the good edge of wQMC's quartet graph for the weights of Eq. 3."
+    - source: "Eq. 4 and the caption of Fig. 1 (normalization)"
+      lean: "TreeQmcChallenge.one_vote"
+      module: "TreeQmc.Challenge"
+      status: "proved"
+      note: "On k gene trees that each have every species as a leaf, when the importance values of the species of each of four labels sum to 1, the weights of the three quartet trees on the four labels sum to k: each gene tree casts one vote, split over the three."
+    - source: "Eqs. 6-10"
+      lean: "TreeQmcChallenge.equation6"
+      module: "TreeQmc.Challenge"
+      status: "proved"
+      note: "For a singly labeled gene tree rooted anywhere, B[x, y] = C(n - c[lca], 2) + (p[x] - p[lca.left]) + (p[y] - p[lca.right])."
+    - source: "Supplement, Theorem 4"
+      lean: "TreeQmcChallenge.theorem4"
+      module: "TreeQmc.Challenge"
+      status: "proved"
+      note: "Algorithm 2, as intended (E3-E5), computes B[X, Y]."
+    - source: "Supplement, Theorem 5"
+      lean: "TreeQmcChallenge.theorem5"
+      module: "TreeQmc.Challenge"
+      status: "proved"
+      note: "Algorithm 3 computes G[X, Y] from the B of Algorithm 2, with the singletons leaves of the gene tree."
+    - source: "Eq. 5"
+      lean: "TreeQmcChallenge.sum_importance"
+      module: "TreeQmc.Challenge"
+      status: "proved"
+      note: "The importance values of the leaves of a rooted tree T_Z sum to 1."
+    - source: "Eq. 5, the example of Fig. 1"
+      lean: "TreeQmcChallenge.eq5_example"
+      module: "TreeQmc.Challenge"
+      status: "proved"
+      note: "I(6) = I(7) = 1/3 and I(0) = I(9) = 1/6 on (6, 7, (0, 9)X)Z."
+    - source: "Supplement, Theorem 1"
+      lean: "TreeQmcChallenge.theorem1"
+      module: "TreeQmc.Challenge"
+      status: "proved"
+      note: "Algorithms 1-3 take O(s^2 n) operations per gene tree, as counts of the operations the proof counts."
+    - source: "Supplement, Theorem 2 (with Lemma 3)"
+      lean: "TreeQmcChallenge.theorem2"
+      module: "TreeQmc.Challenge"
+      status: "proved"
+      note: "Seeking the cut, Algorithm 4 inside a binary search for alpha, takes O(s^2) operations."
+    - source: "Supplement, Theorem 3"
+      lean: "TreeQmcChallenge.theorem3"
+      module: "TreeQmc.Challenge"
+      status: "proved"
+      note: "On n = 2^p + 2 species with a perfectly balanced division, TREE-QMC takes O(n^3 k) operations."
+    - source: "Fig. 6"
+      lean: "TreeQmcChallenge.fig6_bad"
+      module: "TreeQmc.Challenge"
+      status: "proved"
+      note: "B[0, 17] = 16 on the tree of the figure."
+
+acknowledgements: "Built on Mathlib, CSLib, and the libraries of the collection rooted at lean4-phylogenetics. The paper's Supplemental Materials were read from the article's supplementary files."
