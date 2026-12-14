@@ -2,9 +2,9 @@
 
 One directory per source, `TreeQmc/External/<Source>/`, with modules
 `TreeQmc.External.<Source>.…`,
-declarations in the namespace `External.<Source>`, and a `README.md` giving the source, the
+declarations in the namespace `External.<Source>`, and a [`README.md`](README.md) giving the source, the
 statement, and how the paper uses it. Each result is stated in its source's terms and proved
-(formalize-math-paper, Phase 5). These modules import Mathlib, `TreeQmc/Basic/` and the libraries
+(formalize-math-paper, Phase 5). These modules import Mathlib, [`TreeQmc/Basic/`](../Basic) and the libraries
 this repository requires, never the paper's library.
 
 A source that another repository of the collection already formalizes (lean4-phylogenetics, a
@@ -14,5 +14,5 @@ and 6).
 
 ## Sources
 
-- `MergeSort/`: merge sort sorts `s` numbers with at most `s ⌈log₂ s⌉` comparisons, which the proof of
+- [`MergeSort/`](MergeSort): merge sort sorts `s` numbers with at most `s ⌈log₂ s⌉` comparisons, which the proof of
   Lemma 3 charges for sorting the angles; proved from CSLib.
