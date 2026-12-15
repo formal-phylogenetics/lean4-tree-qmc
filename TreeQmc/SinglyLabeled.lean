@@ -77,9 +77,9 @@ private lemma sl_offChild_nonempty {m : S} (hm : m ∈ t.leaves) {i : ℕ}
       unfold offChild
       cases (t.addrOf m).getD i false
       · rw [Bool.not_false, leafSetAt_right hs]
-        exact nonempty_leafSet r
+        exact leafSet_nonempty r
       · rw [Bool.not_true, leafSetAt_left hs]
-        exact nonempty_leafSet l
+        exact leafSet_nonempty l
 
 /-- The root of the subtree off the path `u` at depth `i`, below the vertex `a`, is in `P(a, u)`. -/
 private lemma sl_offChild_mem_offPath {a u : List Bool} {i : ℕ} (hai : a.length ≤ i)

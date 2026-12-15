@@ -1,8 +1,8 @@
 module
 
 public import TreeQmc.Labels
-public import TreeQmc.Foundations.Quartets
-public import Phylogenetics.Tree.Amalgamation.Graph
+public import Phylogenetics.Tree.GeneTree.Quartets
+public import PhyloQmc.Amalgamation.Graph
 import TreeQmc.Importance
 
 /-!
@@ -11,10 +11,10 @@ import TreeQmc.Importance
 Han, Molloy 2023, Methods: "Review of wQMC", "TREE-QMC: quartet weight normalization",
 "Normalizing quartet weights while computing the bad edges".
 
-**wQMC's quartet graph** is the root library's, in the namespace `Phylogenetics.Amalgamation`
-(`Phylogenetics/Tree/Amalgamation/Graph.lean`). For weights `w` on the quartet trees on the labels,
-each quartet tree `A, B | C, D` adds its weight to the bad edges `(A, B)`, `(C, D)` and to the good
-edges `(A, C)`, `(A, D)`, `(B, C)`, `(B, D)`: `badEdge w`, `goodEdge w`, and
+**wQMC's quartet graph** is that of the library `PhyloQmc` of lean4-phylo-qmc, in the namespace
+`Phylogenetics.Amalgamation` (`PhyloQmc/Amalgamation/Graph.lean`). For weights `w` on the quartet
+trees on the labels, each quartet tree `A, B | C, D` adds its weight to the bad edges `(A, B)`,
+`(C, D)` and to the good edges `(A, C)`, `(A, D)`, `(B, C)`, `(B, D)`: `badEdge w`, `goodEdge w`, and
 `badEdge_goodEdge_single` (`main:wqmc-graph`). A cut between a set `E` of labels and the rest has
 the objective `∑_{(X, Y) ∈ C} (G[X, Y] - α B[X, Y])`: `cutObjective`. "There are three possible
 quartet trees given by their one nontrivial bipartition" (`main:three-quartets`) is
@@ -553,7 +553,7 @@ private lemma qg_f_three {t : GeneTree S} (ht : t.leaves.Nodup) {M N O P : L}
       ∑ m ∈ t.leafSet with ℓ.label m = M, ∑ n ∈ t.leafSet with ℓ.label n = N,
         ∑ o ∈ t.leafSet with ℓ.label o = O, ∑ p ∈ t.leafSet with ℓ.label p = P,
           ℓ.imp m * ℓ.imp n * ℓ.imp o * ℓ.imp p := by
-  obtain ⟨hMN, hMO, hMP, hNO, hNP, hOP⟩ := ne_of_card_four h4
+  obtain ⟨hMN, hMO, hMP, hNO, hNP, hOP⟩ := Finset.ne_of_card_four h4
   have h2 : f ℓ t M O N P =
       ∑ m ∈ t.leafSet with ℓ.label m = M, ∑ n ∈ t.leafSet with ℓ.label n = N,
         ∑ o ∈ t.leafSet with ℓ.label o = O, ∑ p ∈ t.leafSet with ℓ.label p = P,
@@ -605,7 +605,7 @@ theorem main_votes_singletons {t : GeneTree S} (ht : t.leaves.Nodup) {m n o p : 
       (f0 ℓ t M N O P = 0 ∨ f0 ℓ t M N O P = 1) ∧ (f0 ℓ t M O N P = 0 ∨ f0 ℓ t M O N P = 1) ∧
       (f0 ℓ t M P N O = 0 ∨ f0 ℓ t M P N O = 1) := by
   dsimp only
-  obtain ⟨hMN, hMO, hMP, hNO, hNP, hOP⟩ := ne_of_card_four h4
+  obtain ⟨hMN, hMO, hMP, hNO, hNP, hOP⟩ := Finset.ne_of_card_four h4
   -- a singleton labels one species, here a leaf of the gene tree
   have hfil : ∀ a ∈ ({m, n, o, p} : Finset S), a ∈ t.leaves →
       (t.leafSet.filter fun y => ℓ.label y = ℓ.label a) = {a} := by
@@ -837,7 +837,7 @@ theorem supp_deferred (E : Finset S) (t : GeneTree S) {A B C D : S} (hA : A ∈ 
 
 end TreeQmc
 
-/-! ### Deprecated aliases of the root library's quartet graph -/
+/-! ### Deprecated aliases of the quartet graph of `PhyloQmc` -/
 
 @[deprecated (since := "2026-12-14")]
 alias TreeQmc.badEdge := Phylogenetics.Amalgamation.badEdge

@@ -36,7 +36,7 @@ collection rooted at [lean4-phylogenetics](https://github.com/formal-phylogeneti
 | Supplement, Sections 5.2-5.3 and 5.6 (Eqs. 3-12, Lemmas 4-6) | Proved, Lemma 4 with Eqs. 15-16 corrected (E6) |
 | Algorithms 1-3, Theorems 4-5 | Proved for the algorithms as intended (E3-E5) |
 | Running times (Theorems 1-3, Lemma 3) | Proved, as counts of the operations that the proofs count |
-| The divide-and-conquer framework (Supplement, Section 1) | Proved, in lean4-phylogenetics |
+| The divide-and-conquer framework (Supplement, Section 1) | Proved, in lean4-phylo-qmc |
 | Figs. S13 and S14 | Proved, with `p_Z[v.right] = 18` where 19 is printed (E2) |
 | The evaluation criteria (RF error, quartet score) | Proved |
 | Simulations and empirical analyses | Not mathematical claims |
@@ -96,8 +96,9 @@ and the paper's place in the literature. Every formal proof follows the paper's 
 | Library | Provides |
 | --- | --- |
 | [Mathlib](https://github.com/leanprover-community/mathlib4) | Finite sums, the real numbers, derivatives |
-| [lean4-phylogenetics](https://github.com/formal-phylogenetics/lean4-phylogenetics) | Rooted binary gene trees and the quartets they display, trees as split families and hierarchies, quartet trees, quartet support, the quartet graph of Quartet MaxCut and its divide-and-conquer framework |
+| [lean4-phylogenetics](https://github.com/formal-phylogenetics/lean4-phylogenetics) | Rooted binary gene trees, their vertices as paths from the root, lowest common ancestors, sums along paths and the quartets they display; trees as split families and hierarchies, quartet trees, quartet support |
 | [lean4-phylo-species-tree](https://github.com/formal-phylogenetics/lean4-phylo-species-tree) | The hub's library of species tree estimation |
+| [lean4-phylo-qmc](https://github.com/formal-phylogenetics/lean4-phylo-qmc) | The quartet graph of Quartet MaxCut and its divide-and-conquer framework |
 | [CSLib](https://github.com/leanprover/cslib) | Merge sort with its count of comparisons, for the sorting step of Lemma 3 |
 
 ## Palomar
@@ -118,7 +119,7 @@ lake env lake comparator --config=palomar/TreeQmc/comparator.json
 ```sh
 lake exe cache get
 lake build
-lake build Phylogenetics PhyloSpeciesTree Cslib.Algorithms.Lean.MergeSort.MergeSort
+lake build Phylogenetics PhyloSpeciesTree PhyloQmc Cslib.Algorithms.Lean.MergeSort.MergeSort
 lake env lean scripts/Audit.lean
 python3 scripts/route_check.py check docs/TreeQmc/paper_routes.tsv --accept docs/TreeQmc/route_differences.tsv
 ```
@@ -131,9 +132,8 @@ that it imports, which the third command builds.
 
 | Path | Holds |
 | --- | --- |
-| [`TreeQmc/Foundations/`](TreeQmc/Foundations) | Rooted binary gene trees: vertices as paths from the root, lowest common ancestors, sums along paths, the quartets with a given lowest common ancestor, unrooted trees |
 | [`TreeQmc/Labels.lean`](TreeQmc/Labels.lean), [`TreeQmc/QuartetGraph.lean`](TreeQmc/QuartetGraph.lean), [`TreeQmc/Importance.lean`](TreeQmc/Importance.lean) | Labels of a subproblem and the modified binomial coefficients (Lemma 1); the quartet graph from the gene trees and the normalization (Eqs. 1-5) |
-| [`TreeQmc/Framework.lean`](TreeQmc/Framework.lean) | The divide-and-conquer framework (Supplement, Section 1), proved in lean4-phylogenetics ([`Phylogenetics.Tree.Amalgamation.Cases`](https://github.com/formal-phylogenetics/lean4-phylogenetics/blob/10b63503e039bd264af3d7a6f9b680b67d77fb00/Phylogenetics/Tree/Amalgamation/Cases.lean), [`Phylogenetics.Tree.Amalgamation.Conquer`](https://github.com/formal-phylogenetics/lean4-phylogenetics/blob/10b63503e039bd264af3d7a6f9b680b67d77fb00/Phylogenetics/Tree/Amalgamation/Conquer.lean)): the paper's claims matched to the root's theorems, and deprecated aliases in the namespace [`TreeQmc`](TreeQmc) |
+| [`TreeQmc/Framework.lean`](TreeQmc/Framework.lean) | The divide-and-conquer framework (Supplement, Section 1), proved in lean4-phylo-qmc ([`PhyloQmc.Amalgamation.Cases`](https://github.com/formal-phylogenetics/lean4-phylo-qmc/blob/de2a72bad068d71319c4cbfd7549bd85ca759be0/PhyloQmc/Amalgamation/Cases.lean), [`PhyloQmc.Amalgamation.Conquer`](https://github.com/formal-phylogenetics/lean4-phylo-qmc/blob/de2a72bad068d71319c4cbfd7549bd85ca759be0/PhyloQmc/Amalgamation/Conquer.lean)): the paper's claims matched to the library's theorems, and deprecated aliases in the namespace [`TreeQmc`](TreeQmc) |
 | [`TreeQmc/SinglyLabeled.lean`](TreeQmc/SinglyLabeled.lean), [`TreeQmc/Case1.lean`](TreeQmc/Case1.lean) | Eqs. 6-12, Lemma 2 |
 | [`TreeQmc/Correctness.lean`](TreeQmc/Correctness.lean), [`TreeQmc/Algorithms.lean`](TreeQmc/Algorithms.lean) | Lemmas 4-6, Algorithms 1-3, Theorems 4-5 |
 | [`TreeQmc/Complexity/`](TreeQmc/Complexity) | Theorems 1-3, Lemma 3, Algorithm 4 |

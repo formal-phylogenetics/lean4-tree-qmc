@@ -1,15 +1,15 @@
 module
 
-public import Phylogenetics.Tree.Amalgamation.Cases
-public import Phylogenetics.Tree.Amalgamation.Conquer
+public import PhyloQmc.Amalgamation.Cases
+public import PhyloQmc.Amalgamation.Conquer
 
 /-!
 # The divide-and-conquer framework
 
 Han, Molloy 2023, Results, "Overview of TREE-QMC method", and Supplemental Materials, Section 1
 ("Subproblems and Artificial Taxa", Fig. S1), the framework of wQMC (Snir, Rao 2010; Avni et al.
-2014) that TREE-QMC builds on. The root library formalizes it, in the namespace
-`Phylogenetics.Amalgamation` (`Phylogenetics/Tree/Amalgamation/Cases.lean` and `Conquer.lean`):
+2014) that TREE-QMC builds on. The library `PhyloQmc` of lean4-phylo-qmc formalizes it, in the
+namespace `Phylogenetics.Amalgamation` (`PhyloQmc/Amalgamation/Cases.lean` and `Conquer.lean`):
 
 * `Satisfied`, `Violated`, `Unaffected` (the paper's *untouched* quartets), `Deferred`: the four
   cases of a quartet `A, B | C, D` relative to a bipartition `E | F` of the labels;

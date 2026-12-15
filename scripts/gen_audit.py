@@ -2,8 +2,8 @@
 """Generate scripts/Audit.lean from its template, with one `import all` line per module.
 
 The modules are those of this repository (`TreeQmc/` and the Solution in `palomar/`) and of the
-libraries it requires (Phylogenetics and PhyloSpeciesTree, and the modules of CSLib that it imports,
-the closure of its merge sort), whose proofs the audit must see too: the module system hides them
+libraries it requires (Phylogenetics, PhyloSpeciesTree and PhyloQmc, and the modules of CSLib that it
+imports, the closure of its merge sort), whose proofs the audit must see too: the module system hides them
 from a plain `import`. Each library is where
 `lake-manifest.json` puts it: `.lake/packages/<name>`, or its `dir` for a path dependency.
 
@@ -18,7 +18,7 @@ ROOT = Path(__file__).resolve().parent.parent
 TEMPLATE = (ROOT / 'scripts' / 'Audit.lean.in').read_text()
 OWN = 'TreeQmc'
 SOLUTIONS = ['TreeQmc.Solution']
-REQUIRED = {'Phylogenetics': 'Phylogenetics', 'PhyloSpeciesTree': 'PhyloSpeciesTree'}   # Lake package -> module root
+REQUIRED = {'Phylogenetics': 'Phylogenetics', 'PhyloSpeciesTree': 'PhyloSpeciesTree', 'PhyloQmc': 'PhyloQmc'}   # Lake package -> module root
 SKIP = set()
 # Of CSLib, only the import closure of these modules (the rest of CSLib is not imported).
 PARTIAL = {'cslib': ['Cslib.Algorithms.Lean.MergeSort.MergeSort']}

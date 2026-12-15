@@ -18,7 +18,7 @@ Status of the formalization:
   gene trees and its agreement with wQMC's graph, the singly labeled computation (Eqs. 6-10,
   Fig. 6), the multilabeled one (Eqs. 11-13, Lemmas 1-2), the supplement's Lemmas 4-6, Algorithms
   1-3 and Theorems 4-5, the cost of the algorithms (Theorems 1-3, Lemma 3), the divide-and-conquer
-  framework of its Section 1 (in the root library, lean4-phylogenetics), the evaluation criteria,
+  framework of its Section 1 (in the library of lean4-phylo-qmc), the evaluation criteria,
   and the worked examples of Figs. 1, 6, S13 and S14.
 - The result from prior work that a proof uses is merge sort's bound on comparisons, which Lemma
   3's proof takes for granted ("with a reasonable method"); it is proved from CSLib (Section 2).
@@ -61,20 +61,20 @@ The cost of Algorithm 4 ([`TreeQmc.alg4Cost`](../../palomar/TreeQmc/Challenge.le
 
 | Fact | Where | In the formalization |
 | --- | --- | --- |
-| A rooted binary tree displays exactly one of the three quartet trees on four of its leaves | main text, "each gene tree casts exactly one vote"; Lemmas 2 and 6; `G = C(n−2,2) − B` | [`Phylogenetics.GeneTree.displays_trichotomy`](../../TreeQmc/Foundations/Quartets.lean#L242) |
-| Rooting a tree does not change its quartets; every unrooted binary tree has a rooting | Methods, "after rooting `T` arbitrarily" | [`GeneTree.displays_iff_displays_unroot`](../../TreeQmc/Foundations/Quartets.lean#L450), [`GeneTree.exists_geneTree_of_isBinaryTree`](../../TreeQmc/Foundations/Quartets.lean#L528) |
-| Two leaves have one lowest common ancestor, with one leaf below each child | Supplement, Eq. 3 and Lemma 5 | [`GeneTree.lca_spec`](../../TreeQmc/Foundations/Vertices.lean#L358), [`GeneTree.lca_eq_of_mem`](../../TreeQmc/Foundations/Vertices.lean#L396) |
+| A rooted binary tree displays exactly one of the three quartet trees on four of its leaves | main text, "each gene tree casts exactly one vote"; Lemmas 2 and 6; `G = C(n−2,2) − B` | [`Phylogenetics.GeneTree.displays_trichotomy`](https://github.com/formal-phylogenetics/lean4-phylogenetics/blob/20f36114cc17a2e4a40c12185693c7ceef19c1ce/Phylogenetics/Tree/GeneTree/Quartets.lean#L243) |
+| Rooting a tree does not change its quartets; every unrooted binary tree has a rooting | Methods, "after rooting `T` arbitrarily" | [`GeneTree.displays_iff_displays_unroot`](https://github.com/formal-phylogenetics/lean4-phylogenetics/blob/20f36114cc17a2e4a40c12185693c7ceef19c1ce/Phylogenetics/Tree/GeneTree/Quartets.lean#L456), [`GeneTree.exists_geneTree_of_isBinaryTree`](https://github.com/formal-phylogenetics/lean4-phylogenetics/blob/20f36114cc17a2e4a40c12185693c7ceef19c1ce/Phylogenetics/Tree/GeneTree/Quartets.lean#L534) |
+| Two leaves have one lowest common ancestor, with one leaf below each child | Supplement, Eq. 3 and Lemma 5 | [`GeneTree.lca_spec`](https://github.com/formal-phylogenetics/lean4-phylogenetics/blob/20f36114cc17a2e4a40c12185693c7ceef19c1ce/Phylogenetics/Tree/GeneTree/Vertices.lean#L369), [`GeneTree.lca_eq_of_mem`](https://github.com/formal-phylogenetics/lean4-phylogenetics/blob/20f36114cc17a2e4a40c12185693c7ceef19c1ce/Phylogenetics/Tree/GeneTree/Vertices.lean#L407) |
 | `∑_{i<j} a_i a_j = ((∑ a_i)² − ∑ a_i²) / 2` | Eq. 11, Lemma 1 | inside [`TreeQmc.lemma1`](../../TreeQmc/Labels.lean#L208) |
-| Prefix sums along a path telescope | Eqs. 9-10, 12; Lemma 4 | [`GeneTree.pathSum_sub_pathSum`](../../TreeQmc/Foundations/Vertices.lean#L430) |
-| The quartet tree on `m, n, z, w` with `lca(m, n) = v` is `m, n \| z, w` exactly when `z, w` are above `v` or in one subtree off the paths from `v` to `m` and to `n` | Methods, "x, y are siblings if and only if leaves w, z are in the same subtree off the path"; Lemmas 4-5 | [`GeneTree.displays_iff_of_lca`](../../TreeQmc/Foundations/Quartets.lean#L355) |
-| An unrooted tree on at most three taxa is unique; a binary tree on `n ≥ 3` taxa has `n − 3` internal edges | Results, "Overview"; "Evaluation criteria" | [`Phylogenetics.Amalgamation.eq_of_card_le_three`](https://github.com/formal-phylogenetics/lean4-phylogenetics/blob/10b63503e039bd264af3d7a6f9b680b67d77fb00/Phylogenetics/Tree/Amalgamation/Cases.lean#L152), [`TreeQmc.main_rf_fn`](../../TreeQmc/Evaluation.lean#L90) (with [`Phylogenetics.counts_card_unroot`](https://github.com/formal-phylogenetics/lean4-phylogenetics/blob/10b63503e039bd264af3d7a6f9b680b67d77fb00/Phylogenetics/Hierarchy/Counts.lean#L216)) |
+| Prefix sums along a path telescope | Eqs. 9-10, 12; Lemma 4 | [`GeneTree.pathSum_sub_pathSum`](https://github.com/formal-phylogenetics/lean4-phylogenetics/blob/20f36114cc17a2e4a40c12185693c7ceef19c1ce/Phylogenetics/Tree/GeneTree/Vertices.lean#L441) |
+| The quartet tree on `m, n, z, w` with `lca(m, n) = v` is `m, n \| z, w` exactly when `z, w` are above `v` or in one subtree off the paths from `v` to `m` and to `n` | Methods, "x, y are siblings if and only if leaves w, z are in the same subtree off the path"; Lemmas 4-5 | [`GeneTree.displays_iff_of_lca`](https://github.com/formal-phylogenetics/lean4-phylogenetics/blob/20f36114cc17a2e4a40c12185693c7ceef19c1ce/Phylogenetics/Tree/GeneTree/Quartets.lean#L356) |
+| An unrooted tree on at most three taxa is unique; a binary tree on `n ≥ 3` taxa has `n − 3` internal edges | Results, "Overview"; "Evaluation criteria" | [`Phylogenetics.Amalgamation.eq_of_card_le_three`](https://github.com/formal-phylogenetics/lean4-phylo-qmc/blob/de2a72bad068d71319c4cbfd7549bd85ca759be0/PhyloQmc/Amalgamation/Cases.lean#L152), [`TreeQmc.main_rf_fn`](../../TreeQmc/Evaluation.lean#L90) (with [`Phylogenetics.counts_card_unroot`](https://github.com/formal-phylogenetics/lean4-phylogenetics/blob/20f36114cc17a2e4a40c12185693c7ceef19c1ce/Phylogenetics/Hierarchy/Counts.lean#L216)) |
 
 ### Does the paper use each cited result correctly?
 
 | Cited result | Where | Verdict |
 | --- | --- | --- |
-| Snir, Rao (2010, 2012), QMC: the quartet graph, the objective `∑ (G − α B)` over a cut, the binary search for `α`, artificial taxa | Methods, "Review of wQMC"; Supplement, Section 1 and Theorem 2 | Correct. Supplement Section 1's four cases are QMC's; [`Phylogenetics.Amalgamation.quartet_cases`](https://github.com/formal-phylogenetics/lean4-phylogenetics/blob/10b63503e039bd264af3d7a6f9b680b67d77fb00/Phylogenetics/Tree/Amalgamation/Cases.lean#L63), [`Phylogenetics.Amalgamation.discard`](https://github.com/formal-phylogenetics/lean4-phylogenetics/blob/10b63503e039bd264af3d7a6f9b680b67d77fb00/Phylogenetics/Tree/Amalgamation/Cases.lean#L126). |
-| Avni, Cohen, Snir (2015), wQMC: weighted quartets in the graph | Methods, "Review of wQMC"; Supplement, Section 1 | Correct for the weighted graph ([`Phylogenetics.Amalgamation.badEdge`](https://github.com/formal-phylogenetics/lean4-phylogenetics/blob/10b63503e039bd264af3d7a6f9b680b67d77fb00/Phylogenetics/Tree/Amalgamation/Graph.lean#L40), [`Phylogenetics.Amalgamation.goodEdge`](https://github.com/formal-phylogenetics/lean4-phylogenetics/blob/10b63503e039bd264af3d7a6f9b680b67d77fb00/Phylogenetics/Tree/Amalgamation/Graph.lean#L46)). The supplement also cites Avni et al. for the four cases of a quartet after a split and for adding up the weights of the copies of a relabelled quartet; the wQMC paper describes neither (it applies the method "recursively on the resulting subsets"), and both are QMC's (Snir, Rao 2010, Sections 2.2 and 2.5; 2012, Section 2.1.1 and Fig. 5). |
+| Snir, Rao (2010, 2012), QMC: the quartet graph, the objective `∑ (G − α B)` over a cut, the binary search for `α`, artificial taxa | Methods, "Review of wQMC"; Supplement, Section 1 and Theorem 2 | Correct. Supplement Section 1's four cases are QMC's; [`Phylogenetics.Amalgamation.quartet_cases`](https://github.com/formal-phylogenetics/lean4-phylo-qmc/blob/de2a72bad068d71319c4cbfd7549bd85ca759be0/PhyloQmc/Amalgamation/Cases.lean#L63), [`Phylogenetics.Amalgamation.discard`](https://github.com/formal-phylogenetics/lean4-phylo-qmc/blob/de2a72bad068d71319c4cbfd7549bd85ca759be0/PhyloQmc/Amalgamation/Cases.lean#L126). |
+| Avni, Cohen, Snir (2015), wQMC: weighted quartets in the graph | Methods, "Review of wQMC"; Supplement, Section 1 | Correct for the weighted graph ([`Phylogenetics.Amalgamation.badEdge`](https://github.com/formal-phylogenetics/lean4-phylo-qmc/blob/de2a72bad068d71319c4cbfd7549bd85ca759be0/PhyloQmc/Amalgamation/Graph.lean#L40), [`Phylogenetics.Amalgamation.goodEdge`](https://github.com/formal-phylogenetics/lean4-phylo-qmc/blob/de2a72bad068d71319c4cbfd7549bd85ca759be0/PhyloQmc/Amalgamation/Graph.lean#L46)). The supplement also cites Avni et al. for the four cases of a quartet after a split and for adding up the weights of the copies of a relabelled quartet; the wQMC paper describes neither (it applies the method "recursively on the resulting subsets"), and both are QMC's (Snir, Rao 2010, Sections 2.2 and 2.5; 2012, Section 2.1.1 and Fig. 5). |
 | Snir, Rao: "`α` is at most `4\|Q\|` ... if the max-cut heuristic always returns the exact maximum cut" | Supplement, after Theorem 2 | Applied loosely but correctly: Snir and Rao show that the best ratio is at most `4\|Q\|` when the graph has no perfect cut (Observation 5), that a nonempty cut returned for `α > 4\|Q\|` is a perfect cut (Observation 6), and that with an exact max cut the search makes `O(log \|Q\|)` calls (Corollary 3). The paper uses them only to motivate a longer search interval; the step count on that interval ([`TreeQmc.supp_thm2_remark`](../../TreeQmc/Complexity/MaxCut.lean#L277)) does not depend on it. |
 | Burer, Monteiro, Zhang (2002); Dunning et al. (2018): the rank-two relaxation heuristic and its parameters `N = 10`, `M = 200` | Supplement, Algorithm 4 and Lemma 3 | Correct; Lemma 3's count is the paper's own ([`TreeQmc.lemma3`](../../TreeQmc/Complexity/MaxCut.lean#L206)). |
 
@@ -164,7 +164,7 @@ The proof writes the sum over `z, w ∈ L(T)`, for `m` below `v.left` and `n` be
 sum of the three sums over `z, w ∈ L(v.above)`, `z, w ∈ L(v.left)`, `z, w ∈ L(v.right)`, without
 saying why a pair with `z` and `w` in different regions contributes nothing. It does not: the quartet
 `m, n | z, w` needs an edge separating `m, n` from `z, w`, and with `z, w` in different regions no
-edge does. The statement holds; Lean: [`TreeQmc.Bv_eq`](../../TreeQmc/Correctness.lean#L313), from [`GeneTree.displays_iff_of_lca`](../../TreeQmc/Foundations/Quartets.lean#L355).
+edge does. The statement holds; Lean: [`TreeQmc.Bv_eq`](../../TreeQmc/Correctness.lean#L313), from [`GeneTree.displays_iff_of_lca`](https://github.com/formal-phylogenetics/lean4-phylogenetics/blob/20f36114cc17a2e4a40c12185693c7ceef19c1ce/Phylogenetics/Tree/GeneTree/Quartets.lean#L356).
 
 ### E8. Main text, the multilabeled case: the weight above `v` after normalization
 
@@ -241,30 +241,30 @@ each species at most once (`t.leaves.Nodup`), and a singleton labels one species
 ## 6. How the formalization reads the paper
 
 - **Gene trees.** A gene tree is a rooted binary tree whose leaves are species, each at most once
-  ([`Phylogenetics.GeneTree`](https://github.com/formal-phylogenetics/lean4-phylogenetics/blob/10b63503e039bd264af3d7a6f9b680b67d77fb00/Phylogenetics/Tree/GeneTree/Basic.lean#L29) with `t.leaves.Nodup`). The paper's gene trees are unrooted, and the
+  ([`Phylogenetics.GeneTree`](https://github.com/formal-phylogenetics/lean4-phylogenetics/blob/20f36114cc17a2e4a40c12185693c7ceef19c1ce/Phylogenetics/Tree/GeneTree/Basic.lean#L29) with `t.leaves.Nodup`). The paper's gene trees are unrooted, and the
   paper roots them "arbitrarily" for its computations; a rooting displays the quartets of the
-  unrooted tree ([`GeneTree.displays_iff_displays_unroot`](../../TreeQmc/Foundations/Quartets.lean#L450)), and every unrooted binary tree has one
-  ([`GeneTree.exists_geneTree_of_isBinaryTree`](../../TreeQmc/Foundations/Quartets.lean#L528)). In the "Idea" section the subtrees left by deleting
-  the path between `x` and `y` are [`GeneTree.pathForest`](../../TreeQmc/Foundations/Vertices.lean#L117).
+  unrooted tree ([`GeneTree.displays_iff_displays_unroot`](https://github.com/formal-phylogenetics/lean4-phylogenetics/blob/20f36114cc17a2e4a40c12185693c7ceef19c1ce/Phylogenetics/Tree/GeneTree/Quartets.lean#L456)), and every unrooted binary tree has one
+  ([`GeneTree.exists_geneTree_of_isBinaryTree`](https://github.com/formal-phylogenetics/lean4-phylogenetics/blob/20f36114cc17a2e4a40c12185693c7ceef19c1ce/Phylogenetics/Tree/GeneTree/Quartets.lean#L534)). In the "Idea" section the subtrees left by deleting
+  the path between `x` and `y` are [`GeneTree.pathForest`](https://github.com/formal-phylogenetics/lean4-phylogenetics/blob/20f36114cc17a2e4a40c12185693c7ceef19c1ce/Phylogenetics/Tree/GeneTree/Vertices.lean#L128).
 - **Vertices.** A vertex is the list of turns from the root (`false` to the left child). `L(v)`,
   `v.above`, `v.left`, `v.right`, `lca(x, y)`, the prefixes `p[v]` and the sets `P(i, j)` of the
-  supplement are [`GeneTree.leafSetAt`](../../TreeQmc/Foundations/Vertices.lean#L86), [`GeneTree.leafSetAbove`](../../TreeQmc/Foundations/Vertices.lean#L91), `v ++ [false]`, `v ++ [true]`,
-  [`GeneTree.lca`](../../TreeQmc/Foundations/Vertices.lean#L101), [`GeneTree.pathSum`](../../TreeQmc/Foundations/Vertices.lean#L107), [`GeneTree.offPath`](../../TreeQmc/Foundations/Vertices.lean#L75).
+  supplement are [`GeneTree.leafSetAt`](https://github.com/formal-phylogenetics/lean4-phylogenetics/blob/20f36114cc17a2e4a40c12185693c7ceef19c1ce/Phylogenetics/Tree/GeneTree/Vertices.lean#L97), [`GeneTree.leafSetAbove`](https://github.com/formal-phylogenetics/lean4-phylogenetics/blob/20f36114cc17a2e4a40c12185693c7ceef19c1ce/Phylogenetics/Tree/GeneTree/Vertices.lean#L102), `v ++ [false]`, `v ++ [true]`,
+  [`GeneTree.lca`](https://github.com/formal-phylogenetics/lean4-phylogenetics/blob/20f36114cc17a2e4a40c12185693c7ceef19c1ce/Phylogenetics/Tree/GeneTree/Vertices.lean#L112), [`GeneTree.pathSum`](https://github.com/formal-phylogenetics/lean4-phylogenetics/blob/20f36114cc17a2e4a40c12185693c7ceef19c1ce/Phylogenetics/Tree/GeneTree/Vertices.lean#L118), [`GeneTree.offPath`](https://github.com/formal-phylogenetics/lean4-phylogenetics/blob/20f36114cc17a2e4a40c12185693c7ceef19c1ce/Phylogenetics/Tree/GeneTree/Vertices.lean#L86).
 - **Labels.** A subproblem's labels ([`TreeQmc.Labelling`](../../palomar/TreeQmc/Challenge.lean#L89)) give each species its label, say which
   labels are artificial taxa, and give each species its importance value. The labels of a divide step
   (the species of one side and an artificial taxon for the other) are [`TreeQmc.sideLabelling`](../../TreeQmc/QuartetGraph.lean#L789).
 - **Unordered pairs.** The sums over pairs `{z, w}` (Lemma 1, Eq. 13, `B[X, Y]`) are halves of the
   ordered double sums.
-- **The quartet graph.** wQMC's graph is the root library's, for weights on the quartet trees on
-  the labels ([`Phylogenetics.Amalgamation.badEdge`](https://github.com/formal-phylogenetics/lean4-phylogenetics/blob/10b63503e039bd264af3d7a6f9b680b67d77fb00/Phylogenetics/Tree/Amalgamation/Graph.lean#L40), [`Phylogenetics.Amalgamation.goodEdge`](https://github.com/formal-phylogenetics/lean4-phylogenetics/blob/10b63503e039bd264af3d7a6f9b680b67d77fb00/Phylogenetics/Tree/Amalgamation/Graph.lean#L46), with [`Phylogenetics.QuartetTree`](https://github.com/formal-phylogenetics/lean4-phylogenetics/blob/10b63503e039bd264af3d7a6f9b680b67d77fb00/Phylogenetics/Tree/Defs.lean#L67)). TREE-QMC's `B[X, Y]` and
+- **The quartet graph.** wQMC's graph is that of the library of lean4-phylo-qmc, for weights on the
+  quartet trees on the labels ([`Phylogenetics.Amalgamation.badEdge`](https://github.com/formal-phylogenetics/lean4-phylo-qmc/blob/de2a72bad068d71319c4cbfd7549bd85ca759be0/PhyloQmc/Amalgamation/Graph.lean#L40), [`Phylogenetics.Amalgamation.goodEdge`](https://github.com/formal-phylogenetics/lean4-phylo-qmc/blob/de2a72bad068d71319c4cbfd7549bd85ca759be0/PhyloQmc/Amalgamation/Graph.lean#L46), with [`Phylogenetics.QuartetTree`](https://github.com/formal-phylogenetics/lean4-phylogenetics/blob/20f36114cc17a2e4a40c12185693c7ceef19c1ce/Phylogenetics/Tree/Defs.lean#L79)). TREE-QMC's `B[X, Y]` and
   `G[X, Y]` are defined from a gene tree ([`TreeQmc.bad`](../../TreeQmc/QuartetGraph.lean#L322), [`TreeQmc.good`](../../TreeQmc/QuartetGraph.lean#L330), Eq. 13), and summed over the
   gene trees they are the edges of wQMC's graph for the weights of Eq. 3
   ([`TreeQmc.badEdge_quartetWeight`](../../TreeQmc/QuartetGraph.lean#L504), [`TreeQmc.goodEdge_quartetWeight`](../../TreeQmc/QuartetGraph.lean#L523)): the paper's "construct the
   graph directly from the gene trees".
 - **The framework.** The four cases of a quartet after a split, the base of the recursion and the
-  conquer step (Supplement, Section 1) are the root library's divide-and-conquer framework of
-  Quartet MaxCut ([`Phylogenetics.Tree.Amalgamation.Cases`](https://github.com/formal-phylogenetics/lean4-phylogenetics/blob/10b63503e039bd264af3d7a6f9b680b67d77fb00/Phylogenetics/Tree/Amalgamation/Cases.lean), [`Phylogenetics.Tree.Amalgamation.Conquer`](https://github.com/formal-phylogenetics/lean4-phylogenetics/blob/10b63503e039bd264af3d7a6f9b680b67d77fb00/Phylogenetics/Tree/Amalgamation/Conquer.lean)),
-  where the paper's *untouched* quartets are [`Phylogenetics.Amalgamation.Unaffected`](https://github.com/formal-phylogenetics/lean4-phylogenetics/blob/10b63503e039bd264af3d7a6f9b680b67d77fb00/Phylogenetics/Tree/Amalgamation/Cases.lean#L54).
+  conquer step (Supplement, Section 1) are the divide-and-conquer framework of Quartet MaxCut of
+  lean4-phylo-qmc ([`PhyloQmc.Amalgamation.Cases`](https://github.com/formal-phylogenetics/lean4-phylo-qmc/blob/de2a72bad068d71319c4cbfd7549bd85ca759be0/PhyloQmc/Amalgamation/Cases.lean), [`PhyloQmc.Amalgamation.Conquer`](https://github.com/formal-phylogenetics/lean4-phylo-qmc/blob/de2a72bad068d71319c4cbfd7549bd85ca759be0/PhyloQmc/Amalgamation/Conquer.lean)),
+  where the paper's *untouched* quartets are [`Phylogenetics.Amalgamation.Unaffected`](https://github.com/formal-phylogenetics/lean4-phylo-qmc/blob/de2a72bad068d71319c4cbfd7549bd85ca759be0/PhyloQmc/Amalgamation/Cases.lean#L54).
 - **Eq. 5.** The tree `T_Z` is a rooted tree with any number of children ([`TreeQmc.RTree`](../../palomar/TreeQmc/Challenge.lean#L176)), and
   `I(z)` the product of `1/outdegree` over the path ([`RTree.importance`](../../palomar/TreeQmc/Challenge.lean#L202)).
 - **The triplet counts.** `f_{Y,0}[u]` and `f_{Y,X}[u]` are defined as the proof of Lemma 4 writes
@@ -284,7 +284,7 @@ each species at most once (`t.leaves.Nodup`), and a singleton labels one species
   recursion stops, an overcount that the upper bound allows. The main text's list of case costs,
   `O(a²)`, `O(abn)`, `O(b² n)`, leaves out the `O(bn)` preprocessing that the supplement adds (its
   case 1 counts it, "`O(a² + bn)`"); both are proved ([`TreeQmc.main_case_costs`](../../TreeQmc/Complexity/GraphCost.lean#L279), [`TreeQmc.theorem1`](../../TreeQmc/Complexity/GraphCost.lean#L225)).
-- **[`Displays`](https://github.com/formal-phylogenetics/lean4-phylogenetics/blob/10b63503e039bd264af3d7a6f9b680b67d77fb00/Phylogenetics/Tree/Defs.lean#L84).** `Phylogenetics.GeneTree.Displays a b c e` holds on repeated taxa (a gene tree
+- **[`Displays`](https://github.com/formal-phylogenetics/lean4-phylogenetics/blob/20f36114cc17a2e4a40c12185693c7ceef19c1ce/Phylogenetics/Tree/Defs.lean#L96).** `Phylogenetics.GeneTree.Displays a b c e` holds on repeated taxa (a gene tree
   displays `a, a | c, e` whenever `{a}` is a cluster); every use is on four distinct taxa.
 - **The Challenge** restates the gene trees and the definitions on them in Mathlib's vocabulary
   (`TreeQmc.Model`), and [`TreeQmc/Bridge.lean`](../../TreeQmc/Bridge.lean) proves that they agree with the library's.
@@ -330,7 +330,7 @@ reason.
 - The experimental study: the simulations, the data sets, the commands, the empirical runtimes and
   accuracies (Results; Supplement, Sections 2-4).
 - The run of Fig. S1, an illustration of the divide-and-conquer framework on eleven species whose
-  bipartitions are chosen by the max-cut heuristic; its steps are those of [`Phylogenetics.Amalgamation.conquer_spec`](https://github.com/formal-phylogenetics/lean4-phylogenetics/blob/10b63503e039bd264af3d7a6f9b680b67d77fb00/Phylogenetics/Tree/Amalgamation/Conquer.lean#L213)
+  bipartitions are chosen by the max-cut heuristic; its steps are those of [`Phylogenetics.Amalgamation.conquer_spec`](https://github.com/formal-phylogenetics/lean4-phylo-qmc/blob/de2a72bad068d71319c4cbfd7549bd85ca759be0/PhyloQmc/Amalgamation/Conquer.lean#L214)
   (the conquer step) and [`TreeQmc.sideLabelling`](../../TreeQmc/QuartetGraph.lean#L789) (the divide step).
 - The citations that only give context (Section 2).
 
@@ -494,11 +494,12 @@ This formalization did not use it.
 
 ### The formalization
 
-- [`TreeQmc/Foundations/`](../../TreeQmc/Foundations) holds general results on rooted binary gene trees (vertices as paths,
-  lowest common ancestors, sums along paths, the quartets with a given lowest common ancestor, the
-  bridge to unrooted trees both ways), in the namespace [`Phylogenetics.GeneTree`](https://github.com/formal-phylogenetics/lean4-phylogenetics/blob/10b63503e039bd264af3d7a6f9b680b67d77fb00/Phylogenetics/Tree/GeneTree/Basic.lean#L29), ready to move to
-  the library `Phylogenetics`, which holds [`GeneTree`](https://github.com/formal-phylogenetics/lean4-phylogenetics/blob/10b63503e039bd264af3d7a6f9b680b67d77fb00/Phylogenetics/Tree/GeneTree/Basic.lean#L29); weighted TREE-QMC, wQFM-TREE and other
-  methods that count quartets of gene trees would use them.
+- The general results on rooted binary gene trees that the proofs use (vertices as paths, lowest
+  common ancestors, sums along paths, the quartets with a given lowest common ancestor, the bridge
+  to unrooted trees both ways) are in the library `Phylogenetics`
+  ([`Phylogenetics.Tree.GeneTree.Vertices`](https://github.com/formal-phylogenetics/lean4-phylogenetics/blob/20f36114cc17a2e4a40c12185693c7ceef19c1ce/Phylogenetics/Tree/GeneTree/Vertices.lean), [`Phylogenetics.Tree.GeneTree.Quartets`](https://github.com/formal-phylogenetics/lean4-phylogenetics/blob/20f36114cc17a2e4a40c12185693c7ceef19c1ce/Phylogenetics/Tree/GeneTree/Quartets.lean)), next to
+  [`GeneTree`](https://github.com/formal-phylogenetics/lean4-phylogenetics/blob/20f36114cc17a2e4a40c12185693c7ceef19c1ce/Phylogenetics/Tree/GeneTree/Basic.lean#L29), where weighted TREE-QMC, wQFM-TREE and other methods that count quartets of gene
+  trees can use them.
 - [`TreeQmc.RTree.importance`](../../palomar/TreeQmc/Challenge.lean#L202) belongs with the methods that use TREE-QMC's importance values
   (weighted TREE-QMC, wQFM-TREE).
 - [`TreeQmc/External/MergeSort/`](../../TreeQmc/External/MergeSort) states merge sort's bound from CSLib; other cost models that charge a

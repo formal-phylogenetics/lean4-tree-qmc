@@ -25,7 +25,7 @@ jobs:
       # imports; the audit reads all of them (lean4-phylogenetics, docs/CONVENTIONS.md, Section 3).
       # Of CSLib it reads merge sort and what merge sort imports.
       - name: Build the libraries that the audit reads
-        run: lake build Phylogenetics PhyloSpeciesTree Cslib.Algorithms.Lean.MergeSort.MergeSort
+        run: lake build Phylogenetics PhyloSpeciesTree PhyloQmc Cslib.Algorithms.Lean.MergeSort.MergeSort
       # The audit sees a module's proofs only through its own `import all` line: every module of
       # TreeQmc/ (External/ and the paper's library), the paper's Solution in palomar/, and the
       # modules of the required libraries, but not the Challenge. scripts/gen_audit.py generates

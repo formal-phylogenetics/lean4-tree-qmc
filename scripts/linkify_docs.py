@@ -87,6 +87,7 @@ PRIVATE = ('notes',)
 LIBRARIES = {
     'Phylogenetics': 'https://github.com/formal-phylogenetics/lean4-phylogenetics/blob/',
     'PhyloSpeciesTree': 'https://github.com/formal-phylogenetics/lean4-phylo-species-tree/blob/',
+    'PhyloQmc': 'https://github.com/formal-phylogenetics/lean4-phylo-qmc/blob/',
 }
 # ---------------------------------------------------------------------------------------------
 

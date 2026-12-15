@@ -13,13 +13,20 @@ maxSynthPendingDepth = 3
 [[require]]
 name = "Phylogenetics"
 git = "https://github.com/formal-phylogenetics/lean4-phylogenetics"
-rev = "10b63503e039bd264af3d7a6f9b680b67d77fb00"
+rev = "20f36114cc17a2e4a40c12185693c7ceef19c1ce"
 
 # The hub of this paper: Species tree estimation.
 [[require]]
 name = "PhyloSpeciesTree"
 git = "https://github.com/formal-phylogenetics/lean4-phylo-species-tree"
-rev = "a17e78c669d5556d32e2b36f910fc87feedc45fc"
+rev = "6be69a39744ff9ba30fc134e18789378dd3ad454"
+
+# The library lean4-phylo-qmc of the family Quartet MaxCut and the methods built on it, which this
+# paper uses.
+[[require]]
+name = "PhyloQmc"
+git = "https://github.com/formal-phylogenetics/lean4-phylo-qmc"
+rev = "de2a72bad068d71319c4cbfd7549bd85ca759be0"
 
 # Merge sort with its count of comparisons, by which the cost of Algorithm 4 charges the sorting
 # of the angles (Lemma 3).
