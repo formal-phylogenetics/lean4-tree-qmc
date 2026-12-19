@@ -355,12 +355,6 @@ theorem sum_four_collapse {s : Finset S} {x y : S} (hx : x ∈ s) (hy : y ∈ s)
     Finset.sum_eq_single y (fun n _ hn => Finset.sum_eq_zero fun z _ => Finset.sum_eq_zero
       fun w _ => hf x n z w (Or.inr hn)) (fun h => absurd hy h)]
 
-/-- Four distinct elements. -/
-theorem card_insert_four {a b c e : S} (hab : a ≠ b) (hac : a ≠ c) (hae : a ≠ e) (hbc : b ≠ c)
-    (hbe : b ≠ e) (hce : c ≠ e) : ({a, b, c, e} : Finset S).card = 4 := by
-  rw [Finset.card_insert_of_notMem (by simp [hab, hac, hae]),
-    Finset.card_insert_of_notMem (by simp [hbc, hbe]), Finset.card_pair hce]
-
 omit [DecidableEq S] in
 /-- The ordered pairs of species of `A` with distinct labels, weighted by `I(z) I(w)`: twice the
 total weight of the unordered pairs, `2 ∑_{z, w ∈ A : Z ≠ W} I(z) I(w)`. -/
@@ -473,7 +467,7 @@ theorem main_siblings_iff (ht : t.leaves.Nodup) {x y : S} (hx : x ∈ t.leaves)
     obtain ⟨i, hwi, -⟩ := hpart w hw hwx hwy
     obtain ⟨j, hzj, -⟩ := hpart z hz hzx hzy
     obtain ⟨-, h1, h2, -⟩ := displays_trichotomy ht hx hy hw hz
-      (card_insert_four hxy hwx.symm hzx.symm hwy.symm hzy.symm hwz)
+      (Finset.card_four_of_ne hxy hwx.symm hzx.symm hwy.symm hzy.symm hwz)
     rcases lt_trichotomy i j with h | rfl | h
     · exact absurd ⟨hd, displays_swap_right.1 ((main_path ht hx hy hxy hwi hzj hwz).1 h)⟩ h1
     · exact ⟨_, List.getElem_mem i.2, hwi, hzj⟩
@@ -611,7 +605,7 @@ theorem main_good_from_bad (ht : t.leaves.Nodup) {x y : S} (hx : x ∈ t.leaves)
       have hzA : z ∈ t.leafSet \ {x, y} := by simp [hz, hzx, hzy]
       have hwA : w ∈ t.leafSet \ {x, y} := by simp [hw, hwx, hwy]
       obtain ⟨hor, h1, h2, -⟩ := displays_trichotomy ht hx hy (mem_leafSet.1 hz)
-        (mem_leafSet.1 hw) (card_insert_four hxy hzx.symm hwx.symm hzy.symm hwy.symm hzw)
+        (mem_leafSet.1 hw) (Finset.card_four_of_ne hxy hzx.symm hwx.symm hzy.symm hwy.symm hzw)
       by_cases hd : t.Displays x y z w
       · have hd1 : ¬ t.Displays x z y w := fun h => h1 ⟨hd, h⟩
         have hd2 : ¬ t.Displays x w y z := fun h => h2 ⟨hd, h⟩

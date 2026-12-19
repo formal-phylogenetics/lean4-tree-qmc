@@ -102,7 +102,7 @@ theorem lemma2 (hℓ : ℓ.IsValid) (ht : t.leaves.Nodup) {x y : S} (hx : x ∈ 
       have hzA : z ∈ A := by simp [hA, hz, hzx', hzy']
       have hwA : w ∈ A := by simp [hA, hw, hwx', hwy']
       obtain ⟨hor, h1, h2, -⟩ := displays_trichotomy ht hx hy (mem_leafSet.1 hz)
-        (mem_leafSet.1 hw) (card_insert_four hxy hzx'.symm hwx'.symm hzy'.symm hwy'.symm hzw')
+        (mem_leafSet.1 hw) (Finset.card_four_of_ne hxy hzx'.symm hwx'.symm hzy'.symm hwy'.symm hzw')
       by_cases hd : t.Displays x y z w
       · have hd1 : ¬ t.Displays x z y w := fun h => h1 ⟨hd, h⟩
         have hd2 : ¬ t.Displays x w y z := fun h => h2 ⟨hd, h⟩

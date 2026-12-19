@@ -3,6 +3,7 @@ module
 public import TreeQmc.Labels
 public import Phylogenetics.Tree.GeneTree.Quartets
 public import PhyloQmc.Amalgamation.Graph
+public import Phylogenetics.ForMathlib.Data.Finset.Basic
 import TreeQmc.Importance
 
 /-!
@@ -54,18 +55,6 @@ variable {S L : Type*} [DecidableEq S] [DecidableEq L]
 
 /-! ### Pairs and quartet trees on four labels -/
 
-/-- Two pairs are equal when their elements agree in some order. -/
-private lemma qg_pair_eq_pair_iff {α : Type*} [DecidableEq α] {a b c d : α} :
-    ({a, b} : Finset α) = {c, d} ↔ (a = c ∧ b = d) ∨ (a = d ∧ b = c) := by
-  rw [← Finset.coe_inj, Finset.coe_pair, Finset.coe_pair, Set.pair_eq_pair_iff]
-
-/-- Four distinct elements form a set of four. -/
-private lemma qg_card_four {α : Type*} [DecidableEq α] {a b c d : α} (hab : a ≠ b) (hac : a ≠ c)
-    (had : a ≠ d) (hbc : b ≠ c) (hbd : b ≠ d) (hcd : c ≠ d) :
-    ({a, b, c, d} : Finset α).card = 4 := by
-  rw [Finset.card_insert_of_notMem (by simp [hab, hac, had]),
-    Finset.card_insert_of_notMem (by simp [hbc, hbd]), Finset.card_pair hcd]
-
 /-- The pairs `{a, b}` and `{c, d}` are the cherries of a quartet tree exactly when `a, b, c, d`
 are distinct. -/
 private lemma qg_isQuartetTree_iff {a b c d : L} :
@@ -90,7 +79,7 @@ private lemma qg_isQuartetTree_iff {a b c d : L} :
       Finset.mem_singleton, not_or] at hdis
     exact ⟨hab, hdis.1.1, hdis.1.2, hdis.2.1, hdis.2.2, hcd⟩
   · rintro ⟨hab, hac, had, hbc, hbd, hcd⟩
-    exact (quartetTree a b c d (qg_card_four hab hac had hbc hbd hcd)).property
+    exact (quartetTree a b c d (Finset.card_four_of_ne hab hac had hbc hbd hcd)).property
 
 /-! ### The weights of quartets on labels, from gene trees -/
 
@@ -292,7 +281,7 @@ private lemma qg_pairs_eq_ind {M N O P : L} (hMN : M ≠ N) (hMO : M ≠ O) (hMP
       qg_ind4 M N O P a b c d + qg_ind4 M N O P b a c d + qg_ind4 M N O P a b d c +
         qg_ind4 M N O P b a d c + qg_ind4 M N O P c d a b + qg_ind4 M N O P d c a b +
         qg_ind4 M N O P c d b a + qg_ind4 M N O P d c b a := by
-  simp only [qg_pair_eq_pair_iff, qg_ind4]
+  simp only [Finset.pair_eq_pair_iff, qg_ind4]
   grind
 
 /-- The weight of a quartet tree on labels is `f(M, N | O, P)` summed over the gene trees, for any
@@ -456,7 +445,7 @@ private lemma qg_good_eq_Phi {t : GeneTree S} (ht : t.leaves.Nodup) {X Y : L} (h
           have hzw' : z ≠ w := by rintro rfl; exact hzw rfl
           have hnw : n ≠ w := by rintro rfl; exact hwY hn
           exact (GeneTree.displays_trichotomy ht lm lz ln lw
-            (qg_card_four hmz hmn hmw hzn hzw' hnw)).2.2.1
+            (Finset.card_four_of_ne hmz hmn hmw hzn hzw' hnw)).2.2.1
             ⟨d1, GeneTree.displays_swap_right.1 d2⟩
         simp only [hm, hn, hzw, hzX, hzY, hwX, hwY, hc', d1, d2, ne_eq, not_false_eq_true,
           and_self, or_false, ite_true, ite_false, mul_zero, add_zero]
@@ -480,7 +469,7 @@ private lemma qg_bad_ind {X Y : L} (hXY : X ≠ Y) (a b c d : L) :
     (if (a ≠ b ∧ a ≠ c ∧ a ≠ d ∧ b ≠ c ∧ b ≠ d ∧ c ≠ d) ∧
         ({X, Y} : Finset L) ∈ ({{a, b}, {c, d}} : Finset (Finset L)) then (1 : ℝ) else 0) =
       qg_beta X Y a b c d + qg_beta X Y b a c d + qg_beta X Y c d a b + qg_beta X Y d c a b := by
-  simp only [Finset.mem_insert, Finset.mem_singleton, qg_pair_eq_pair_iff, qg_beta]
+  simp only [Finset.mem_insert, Finset.mem_singleton, Finset.pair_eq_pair_iff, qg_beta]
   grind
 
 /-- On four labels, the quartet trees in which `X, Y` are in different cherries are those of the
@@ -578,7 +567,7 @@ private lemma qg_f_three {t : GeneTree S} (ht : t.leaves.Nodup) {M N O P : L}
   have hnp : n ≠ p := by rintro rfl; exact hNP (hn.2.symm.trans hp.2)
   have hop : o ≠ p := by rintro rfl; exact hOP (ho.2.symm.trans hp.2)
   obtain ⟨hor, n12, n13, n23⟩ := GeneTree.displays_trichotomy ht hm.1 hn.1 ho.1 hp.1
-    (qg_card_four hmn hmo hmp hno hnp hop)
+    (Finset.card_four_of_ne hmn hmo hmp hno hnp hop)
   rcases hor with d1 | d2 | d3
   · have d2 : ¬ t.Displays m o n p := fun h => n12 ⟨d1, h⟩
     have d3 : ¬ t.Displays m p n o := fun h => n13 ⟨d1, h⟩
@@ -625,7 +614,7 @@ theorem main_votes_singletons {t : GeneTree S} (ht : t.leaves.Nodup) {m n o p : 
   have hnp : n ≠ p := by rintro rfl; exact hNP rfl
   have hop : o ≠ p := by rintro rfl; exact hOP rfl
   obtain ⟨hor, n12, n13, n23⟩ := GeneTree.displays_trichotomy ht hm hn ho hp
-    (qg_card_four hmn hmo hmp hno hnp hop)
+    (Finset.card_four_of_ne hmn hmo hmp hno hnp hop)
   rcases hor with d1 | d2 | d3
   · have d2 : ¬ t.Displays m o n p := fun h => n12 ⟨d1, h⟩
     have d3 : ¬ t.Displays m p n o := fun h => n13 ⟨d1, h⟩
@@ -705,20 +694,20 @@ theorem quartetWeight_treesOn [Fintype S] [Fintype L] {k : ℕ} (ts : Fin k → 
   have hMn : M ∉ ({N, O, P} : Finset L) := by rw [← he]; simp
   simp only [Finset.mem_insert, Finset.mem_singleton, not_or] at hMn
   obtain ⟨hMN, hMO, hMP⟩ := hMn
-  have c1 := qg_card_four hMN hMO hMP hNO hNP hOP
-  have c2 := qg_card_four hMO hMN hMP hNO.symm hOP hNP
-  have c3 := qg_card_four hMP hMN hMO hNP.symm hOP.symm hNO
+  have c1 := Finset.card_four_of_ne hMN hMO hMP hNO hNP hOP
+  have c2 := Finset.card_four_of_ne hMO hMN hMP hNO.symm hOP hNP
+  have c3 := Finset.card_four_of_ne hMP hMN hMO hNP.symm hOP.symm hNO
   have h12 : quartetTree M N O P c1 ≠ quartetTree M O N P c2 := fun h => by
     have := congrArg Subtype.val h
-    simp only [quartetTree_val, qg_pair_eq_pair_iff] at this
+    simp only [quartetTree_val, Finset.pair_eq_pair_iff] at this
     grind
   have h13 : quartetTree M N O P c1 ≠ quartetTree M P N O c3 := fun h => by
     have := congrArg Subtype.val h
-    simp only [quartetTree_val, qg_pair_eq_pair_iff] at this
+    simp only [quartetTree_val, Finset.pair_eq_pair_iff] at this
     grind
   have h23 : quartetTree M O N P c2 ≠ quartetTree M P N O c3 := fun h => by
     have := congrArg Subtype.val h
-    simp only [quartetTree_val, qg_pair_eq_pair_iff] at this
+    simp only [quartetTree_val, Finset.pair_eq_pair_iff] at this
     grind
   have htrees : treesOn q =
       {quartetTree M N O P c1, quartetTree M O N P c2, quartetTree M P N O c3} := by
